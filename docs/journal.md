@@ -1,0 +1,43 @@
+# Project journal
+
+A dated record of what was done, decided and found, newest last. Detail lives in the linked documents; this file is the thread that ties them together. Add an entry whenever work is done, a decision is made or a test produces a result.
+
+## 2026-12-16
+
+### Project set up
+- Problem statement written (by @Darren) and copied into [docs/problem-statement.md](problem-statement.md).
+- Repo created with folders for host, sender (v2), shared code, host profiles, tests, tools and docs.
+
+### Research: prior art
+- [Prior art: plugin chainers](research/2026-12-16-prior-art-plugin-chainers.md).
+- **Finding:** Blue Cat's PatchWork documents that the external sidechain is "distributed dry to all plug-ins", so it has the same fault. Neither PatchWork nor DDMF Metaplugin documents a per-plugin song position shift. Metaplugin's graph might align sidechain pins; untested (TP-07).
+- Answers open question 2 (ticked in the problem statement).
+
+### Research: JUCE AudioProcessorGraph
+- [JUCE AudioProcessorGraph latency](research/2026-12-16-juce-audioprocessorgraph-latency.md), from the JUCE 8.0.13 source in `C:\Development\JUCE-8.0.13`.
+- **Finding:** the graph delays every node input to match the latency ahead of it, so the sidechain is aligned per hosted plugin automatically. It does not delay MIDI, gives every node the same playhead, and does not rebuild when a hosted latency changes.
+
+### Decision: ADR 0001
+- [Build the chain on AudioProcessorGraph with a slot wrapper per hosted plugin](decisions/0001-graph-with-slot-wrappers.md). The slot shifts song position and delays MIDI; the chain rebuilds on latency changes.
+
+### Build: scaffold
+- CMake project, JUCE 8.0.13 (local or fetched). Builds with Visual Studio 2026 Build Tools; CMake and Ninja are bundled with them (no separate install).
+- PDC Host VST3 (stereo in/out, stereo sidechain, MIDI in), `Chain`, `SlotProcessor`, `ShiftedPlayHead`, `MidiDelayQueue`, minimal editor.
+- Unit tests confirm that a plugin after a 100-sample-latency stub receives audio, sidechain and MIDI 100 samples late, and song position 100 samples back.
+
+### Build: state save and recall
+- `ChainState` saves each slot's plugin description, state and bypass as XML in the host's state. Missing plugins become pass-through placeholders that keep their saved settings.
+
+### Build: bypass, remove, reorder
+- Bypass skips the hosted plugin but delays audio by its latency, so timing and reported latency do not change and Live never re-compensates.
+- Editor rows: drag handle, On toggle, Edit, Remove. 30 unit tests, 136 checks, all passing.
+
+### Test plans
+- [Test plans](test-plans/README.md) TP-01 to TP-07 and a shared [method](test-plans/method.md): sample-accurate signals, export from 1.1.1, `tools/measure_offsets.py` reports offsets from the grid in samples. Tools checked against synthetic files with known offsets.
+
+### TP-01 session 1 (in progress)
+- Run log: [runs/TP-01-2026-12-16.md](test-plans/runs/TP-01-2026-12-16.md).
+- Setup: Live 12, ASIO "Studio USB", 48 kHz, buffer 2048, 124 BPM.
+- Pro-MB (one band 1–4 kHz, threshold 0 dB, Dynamic Phase, lookahead 20 ms) reports **X = 960 samples (20 ms)**. ShaperBox 3 reports **16 samples (0.33 ms)**.
+- **Finding:** Live keeps a device's latency when it is switched off (Pro-MB off still reports 960 samples).
+- **Finding (run 1a):** with Pro-MB switched **off**, ShaperBox in tempo sync still ducks **−960 samples (−20 ms) early on every beat** (−959/−960, rounding of 23225.8 samples per beat). A switched-off latent device causes the full offset. ShaperBox's own 16 samples do not appear in the error.

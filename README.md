@@ -2,7 +2,7 @@
 
 A VST3 host plugin that keeps time-dependent effects in step after latent plugins. It hosts a chain of plugins and feeds each one a sidechain, MIDI triggers and song position delayed by the latency ahead of it.
 
-See the [problem statement](docs/problem-statement.md) for the full background and design.
+See the [problem statement](docs/problem-statement.md) for the full background and design, and the [project journal](docs/journal.md) for a dated record of everything done, decided and found.
 
 ## Layout
 

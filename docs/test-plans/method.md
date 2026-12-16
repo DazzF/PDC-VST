@@ -41,16 +41,19 @@ Drop each clip at 1.1.1 with warp off. DC is used instead of a real bass because
 ## ShaperBox 3 settings for a measurable duck
 
 - Volume shaper only; other shapers off.
-- Shape: a hard step. Level 0 % for the first 1/8 of the cycle, 100 % for the rest, with no curve between points.
+- Shape: a hard step. −inf (silence) at the start of the cycle for a short part of it (1/16 of the cycle works), then a vertical step to 0 dB for the rest. Only the *start* of the duck is measured, so its length does not matter.
+- Leave the **Volume** slider next to the shape at its default (50 %). It sets the shape's floor, not the duck depth; at 100 % the shape goes flat and there is no duck.
 - Smoothing: 0 (or the lowest setting). Mix 100 %.
 - Tempo-sync mode: one cycle per beat (1/4).
 - Audio trigger mode: sidechain input, threshold low enough for the clicks, no trigger smoothing or lookahead if the option exists.
 
-Note ShaperBox's own reported latency in every test. If it is not zero, it is not a defect in itself; record it so it can be separated from the upstream offset.
+Note ShaperBox's own reported latency in every test (16 samples at 48 kHz in session 1). If it is not zero, it is not a defect in itself; record it so it can be separated from the upstream offset. In session 1 it did not add to the measured error.
 
 ## Reading device latency in Live
 
 Hover over a device's title bar; Live shows the device's latency in the status bar. See Ableton's article [Viewing the latency of a plugin or Live device](https://help.ableton.com/hc/en-us/articles/360001820360-Viewing-the-latency-of-a-plugin-or-Live-device). Record values in samples.
+
+**A switched-off device keeps its latency.** Turning a device off with its power button does not remove its latency from Live's compensation (Pro-MB off still reported 960 samples in session 1). For a true "no latency ahead" baseline, delete the device.
 
 ## Exporting
 
@@ -63,6 +66,8 @@ File › Export Audio/Video:
 
 Save exports under `results/<test id>/` with a name that says the variant, e.g. `results/TP-02/tempo-sync_lookahead-on.wav`. Exported audio is not committed; the result tables in each plan are.
 
+Live appends the track name to the file name (`1a_promb-off Bass.wav`) and may save into the last-used folder. Check where the file landed and rename or move it before measuring.
+
 ## Measuring
 
 ```powershell
@@ -72,6 +77,8 @@ python -I tools/measure_offsets.py results/TP-02/tempo-sync_lookahead-on.wav --b
 - `--kind duck` finds where a steady signal steps down; `--kind click` finds single-sample spikes.
 - The offset is the event's sample minus the grid sample. **Negative = early** (the fault this project fixes); positive = late.
 - The summary line gives mean, min, max and how many beats were within ±1 sample. Beat 1.1 often shows "-" because a duck in the first 64 samples cannot be measured.
+- Offsets alternate by one sample (e.g. −959/−960) because a beat is a fractional number of samples (23225.806 at 124 BPM, 48 kHz) and both the grid and the plugin round it. Read the mean.
+- An early duck can silence the grid marker in `bass_dc_marked.wav`, so `--kind click` finds nothing. To check export alignment, export once with ShaperBox off and measure `--kind click`: every marker should be at 0.
 - `--csv file.csv` writes the per-beat table if you want it in a spreadsheet.
 
 Expected result if the problem statement is right: in the uncorrected chain, `mean ≈ −X`, where X is the latency of the devices ahead of ShaperBox, in samples.

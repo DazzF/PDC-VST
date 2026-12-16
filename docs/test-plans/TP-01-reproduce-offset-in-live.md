@@ -34,7 +34,7 @@ Export the Bass track for each run. Measure with `--kind duck` on channel 0. As 
 
 Repeat 1b and 2b at a second buffer size. If the offset changes with buffer size, note it: the problem statement assumes it does not.
 
-**Note on "Bypassed":** turning a device off in Live may change the latency Live compensates. Record the latency Live shows in each run. If turning Pro-MB off still leaves its latency in place, also run with Pro-MB deleted.
+**Note on "Bypassed":** turning a device off in Live keeps its latency (confirmed in session 1: Pro-MB off still reports 960 samples, and the duck is still −960). Run each "Bypassed" row twice: once with Pro-MB switched off, once with it deleted. Only the deleted run is a true baseline.
 
 ## Pass criteria
 
@@ -44,4 +44,4 @@ The problem is confirmed for a mode if the "on" run's mean offset is −X ± 1 s
 
 | Date | Live | Buffer | Run | X (smp) | ShaperBox latency | Summary line from measure_offsets | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+| 2026-12-16 | 12 | 2048 | 1a (Pro-MB switched off) | 960 | 16 | mean −959.52 smp, min −960, max −959, 0/31 within ±1 | Switched-off device keeps its latency; full offset remains. [Log](runs/TP-01-2026-12-16.md) |

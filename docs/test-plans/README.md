@@ -14,4 +14,8 @@ Hands-on tests in Live 12 with real plugins. All use the same [measurement metho
 
 Suggested order: TP-01 and TP-02 first (no build needed, and they confirm the premise), then TP-03, TP-04 and TP-06 with the host, then TP-05 before starting v2.
 
-Exports go in `results/` (ignored by git). Fill in each plan's results table and commit it.
+Exports go in `results/` (ignored by git). Each session gets a run log in [runs/](runs/) with the environment, exact settings, every result and what was learned, and a line in the [project journal](../journal.md). Copy summary rows into the plan's results table.
+
+| Session | Plan | Log |
+| --- | --- | --- |
+| 2026-12-16 #1 | TP-01 | [runs/TP-01-2026-12-16.md](runs/TP-01-2026-12-16.md) |
