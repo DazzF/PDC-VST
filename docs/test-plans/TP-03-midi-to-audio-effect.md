@@ -43,3 +43,4 @@ If PDC Host is not offered, record what *is* offered. JUCE plugins declare MIDI 
 | Date | Live | Buffer | Step | X (smp) | Summary line | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-16 | 12.4.17 | 128 | Part 1 routing | – | PDC Host offered under MIDI To as "1-PDC Host" | Pass. [Log](runs/TP-03-2026-12-16.md) |
+| 2026-12-16 | 12.4.17 | 128 | Part 2 step 2 (ShaperBox alone in host, MIDI) | 0 | mean −94.52 smp, min −95, max −94 | Identical to the plain-track baseline (TP-01 3a). Pass. [Log](runs/TP-03-2026-12-16.md) |

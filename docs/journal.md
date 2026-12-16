@@ -76,3 +76,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - Note: the TP-03 plan's "expected offset ≈ 0" must be read relative to ShaperBox's own MIDI response, −94.5 samples (TP-01 3a).
 - PDC Host installed for Live by pointing the VST3 Custom Folder at the Release build output (the system VST3 folder needs admin). Recorded in method.md.
 - **TP-03 Part 1 pass:** PDC Host (browser: Plug-Ins › PDC-VST) is offered under MIDI To as "1-PDC Host". Live also shows a Sidechain section on it.
+- **TP-03 Part 2 run 1:** ShaperBox alone inside PDC Host, MIDI trigger: −94.52, identical to the plain-track baseline. MIDI reaches the hosted plugin with no added offset. Host reports 305 samples to Live.
