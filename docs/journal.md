@@ -69,3 +69,8 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-02 complete, pass.** Live aligns the sidechain with the receiving device wherever latency sits (sender pre/post tap, receiver before/after, elsewhere). The host's sidechain input is therefore aligned, and its per-slot sidechain delay is the right correction. [Conclusion](test-plans/runs/TP-02-2026-12-16.md#tp-02-conclusion).
 - **Next:** build a Release of PDC Host and run TP-03, TP-04, TP-06 (TP-05 before v2).
 - **Saved the Live set** to `tests/Ableton Test Project/` and committed it. Its `Creator` attribute gives the exact Live version: **12.4.17**, now recorded in the TP-01 and TP-02 logs. Samples are referenced relatively from `signals/` (regenerated, gitignored).
+
+### TP-03 session 1 (in progress)
+
+- Built PDC Host in Release (no warnings); unit tests 30/136 pass. The system VST3 folder needs elevation, so the user installs it from an admin PowerShell. [Run log](test-plans/runs/TP-03-2026-12-16.md).
+- Note: the TP-03 plan's "expected offset ≈ 0" must be read relative to ShaperBox's own MIDI response, −94.5 samples (TP-01 3a).
