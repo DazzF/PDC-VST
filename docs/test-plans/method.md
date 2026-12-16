@@ -74,6 +74,7 @@ Live appends the track name to the file name (`1a_promb-off Bass.wav`) and may s
 python -I tools/measure_offsets.py results/TP-02/tempo-sync_lookahead-on.wav --bpm 124 --kind duck
 ```
 
+- **Installing PDC Host for Live tests:** point Live's VST3 Plug-In Custom Folder (Settings › Plug-Ins) at `build/PdcHost_artefacts/Release/VST3`, then Rescan. No admin rights needed, and every Release build is picked up. Close any set using PDC Host before rebuilding, or the linker cannot replace the file.
 - **Reference Live set:** [`tests/Ableton Test Project/`](../../tests/Ableton%20Test%20Project/) holds the set used for TP-01 and TP-02 (Live 12.4.17, saved at the end of TP-02). It loads the signals from `../../signals/`, so generate them first with `tools/make_test_signals.py --out signals`. Plugin states (Pro-MB, ShaperBox 3) are stored in the set; the plugins themselves must be installed.
 - `--kind duck` finds where a steady signal steps down; `--kind click` finds single-sample spikes.
 - Only events within `--window-ms` (default 40 ms) of a beat are counted. If the expected offset is larger (e.g. linear-phase Pro-MB at 84 ms), raise it, e.g. `--window-ms 150`. Keep it under half a beat (242 ms at 124 BPM).
