@@ -20,3 +20,10 @@ Thumbs.db
 
 # Local tooling
 .claude/settings.local.json
+
+# Test signals and exports from the Live test plans
+signals/
+results/
+
+# Python
+__pycache__/

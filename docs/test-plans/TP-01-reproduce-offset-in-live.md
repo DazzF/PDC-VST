@@ -1,0 +1,47 @@
+# TP-01: Reproduce the offset in Live 12 without the host
+
+Confirms the problem statement's claims with measurements before relying on them. The sidechain claim in particular is marked "still needs a controlled test" in the problem statement.
+
+Method: [method.md](method.md). Needs: Pro-MB, ShaperBox 3.
+
+## Questions
+
+1. Does ShaperBox 3 in tempo-sync mode after Pro-MB (lookahead on) duck early by exactly Pro-MB's latency X?
+2. Does it also duck early by X in audio sidechain trigger mode?
+3. Does it duck early in MIDI trigger mode?
+4. Is the error exactly X, or X plus something else (ShaperBox's own latency, buffer size)?
+
+## Setup
+
+- Track **Kick**: `kick_clicks.wav` at 1.1.1. No devices.
+- Track **Bass**: `bass_dc_marked.wav` at 1.1.1. Devices in order: **Pro-MB** → **ShaperBox 3**.
+- Pro-MB: one band at 1–4 kHz, threshold 0 dB (no gain reduction on DC), **Lookahead on**, phase mode **Dynamic Phase**. Read its latency in Live: this is X.
+- ShaperBox 3: as in method.md, "a measurable duck".
+
+## Runs
+
+Export the Bass track for each run. Measure with `--kind duck` on channel 0. As a check, also measure `--kind click` on the same export: the bass markers should be at offset 0, which proves the export is aligned.
+
+| Run | ShaperBox mode | Pro-MB | Expected if the problem is real |
+| --- | --- | --- | --- |
+| 1a | Tempo sync, 1/4 | Bypassed (device off) | ≈ 0 |
+| 1b | Tempo sync, 1/4 | Lookahead on | −X |
+| 1c | Tempo sync, 1/4 | Lookahead on, linear phase (larger X) | −X (new X) |
+| 2a | Audio trigger, sidechain Audio From = Kick | Bypassed | ≈ 0, or ShaperBox's own trigger delay D |
+| 2b | Audio trigger, sidechain Audio From = Kick | Lookahead on | −X (+ D) |
+| 3a | MIDI trigger, a MIDI track with a note on every beat, MIDI To = Bass › ShaperBox | Bypassed | ≈ 0 |
+| 3b | MIDI trigger, as 3a | Lookahead on | −X |
+
+Repeat 1b and 2b at a second buffer size. If the offset changes with buffer size, note it: the problem statement assumes it does not.
+
+**Note on "Bypassed":** turning a device off in Live may change the latency Live compensates. Record the latency Live shows in each run. If turning Pro-MB off still leaves its latency in place, also run with Pro-MB deleted.
+
+## Pass criteria
+
+The problem is confirmed for a mode if the "on" run's mean offset is −X ± 1 sample after subtracting the matching "off" run's offset. Anything else is a finding to note in the problem statement.
+
+## Results
+
+| Date | Live | Buffer | Run | X (smp) | ShaperBox latency | Summary line from measure_offsets | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | |

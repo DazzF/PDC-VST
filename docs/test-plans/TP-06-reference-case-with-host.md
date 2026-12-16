@@ -1,0 +1,35 @@
+# TP-06: Reference case with PDC Host (v1 acceptance)
+
+Checks the v1 success measures in the problem statement's "Requirements and success measures" table with the reference chain Pro-MB → ShaperBox 3, order unchanged, lookahead on.
+
+Method: [method.md](method.md). Needs: PDC Host build (see TP-03 for install), Pro-MB, ShaperBox 3. Run TP-01 first so the uncorrected offset is known.
+
+## Setup
+
+- Track **Kick**: `kick_clicks.wav`.
+- Track **Trigger** (MIDI): a note on every beat. MIDI To = Bass › PDC Host.
+- Track **Bass**: `bass_dc_marked.wav`. **PDC Host first on the track.** Sidechain Audio From = Kick.
+- In PDC Host: load Pro-MB (lookahead on, set up as in TP-01), then ShaperBox 3.
+
+## Checks
+
+| # | Requirement | Steps | Pass when |
+| --- | --- | --- | --- |
+| 1 | Hosts VST3s in series | Open both plugin windows with Edit; change settings; load a preset in each; automate nothing yet | Both editors work; presets load |
+| 2 | Reads hosted latency | Compare PDC Host's row for Pro-MB with Pro-MB's latency in a plain Live track (TP-01's X) | Equal |
+| 3 | Reports total latency | Hover PDC Host's title bar in Live | Equals the sum of the rows (Pro-MB's X + ShaperBox's latency) |
+| 4 | Tempo-sync aligned | ShaperBox in tempo sync. Export Bass, `--kind duck` | All beats from 1.2 within ±1 sample |
+| 5 | Audio sidechain aligned | ShaperBox in audio trigger mode. Export, `--kind duck` | Mean equals TP-02's baseline D ±1 sample (i.e. same as with no latency ahead) |
+| 6 | MIDI trigger aligned | ShaperBox in MIDI trigger mode. Export, `--kind duck` | All beats within ±1 sample |
+| 7 | Tracks latency changes | During playback toggle Pro-MB lookahead off and on, and switch phase mode. Then export again | PDC Host's rows and Live's latency for PDC Host update. Export as in 4 still passes after each change. Note any dropout when the latency changes |
+| 8 | Bypass keeps timing | Switch Pro-MB's row Off in PDC Host, export with ShaperBox in tempo sync | Still within ±1 sample; Live's latency for PDC Host unchanged; no dropout when toggling |
+| 9 | Reorder | Drag ShaperBox above Pro-MB | ShaperBox's row shows offset 0; Pro-MB's shows ShaperBox's latency. Live's latency for PDC Host unchanged. Export: duck within ±1 sample (no latency ahead of it now) |
+| 10 | Saves and recalls state | Set distinctive settings in both plugins, bypass one, save the set, close Live, reopen | Same plugins, order, settings and bypass; check 4 still passes |
+| 11 | Missing plugin kept | Copy the set to a machine without ShaperBox (or temporarily remove its VST3 and rescan), open, save as a new set, restore the plugin and reopen the new set | First open shows "Missing: ShaperBox 3" passing audio; after restoring, settings are intact |
+| 12 | Buffer sizes | Repeat 4–6 at a second buffer size | Same results |
+
+## Results
+
+| Date | Live | Buffer | Check | Values / summary line | Pass? | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |

@@ -1,0 +1,34 @@
+# TP-04: How ShaperBox 3 and Pro-MB handle a shifted song position, including negative positions
+
+Answers open question 3. PDC Host gives a plugin after latent ones a song position moved back by the latency ahead of it. At the start of playback that position is negative, and at a loop restart it wraps to the end of the loop. Plugins may treat these cases differently.
+
+Method: [method.md](method.md). Needs: PDC Host build (see TP-03 for install), ShaperBox 3, Pro-MB.
+
+## Setup
+
+- Track **Bass**: `bass_dc_marked.wav` at 1.1.1. Device: **PDC Host** containing **Pro-MB** (lookahead on, latency X) → **ShaperBox 3** (tempo sync, 1/4, the duck shape from method.md).
+- PDC Host's row for ShaperBox should show "song position −X".
+
+## Runs
+
+| Run | How playback starts | Expected |
+| --- | --- | --- |
+| A | Export from 1.1.1 (the render starts at position 0, so ShaperBox's first block is at −X) | All beats from 1.2 within ±1 sample. Beat 1.1: note what happens |
+| B | Play from 1.1.1 in real time and resample on a second track (Audio From = Bass, record), then export that recording | Same as A; checks real-time playback, not just export |
+| C | Start playback at 3.2.1 (mid-bar) in real time, record as in B | First beat after the start within ±1 sample |
+| D | Loop brace 1.1.1 to 3.1.1, play in real time through at least two loop passes, record as in B | Beat 1.1 of the second pass within ±1 sample. ShaperBox sees the wrapped position (near 3.1) for the first X samples of the pass |
+| E | As A, with ShaperBox set to a 1-bar cycle instead of 1/4 | Bar starts within ±1 sample; checks the shifted bar position (ppqPositionOfLastBarStart) |
+
+For B to D, the recording track has its own latency; measure the recording with `--kind click` on the bass markers first. If the markers are not at offset 0, subtract their offset from the duck offsets.
+
+Also note in each run whether ShaperBox **shows** anything odd at negative positions (playhead display jumping, a stuck shape) and whether Pro-MB behaves differently (it should not use song position at all).
+
+## Pass criteria
+
+All measured beats within ±1 sample in runs A–E. If beat 1.1 fails in A or C because of the negative position, that is acceptable for v1 if it is the only failure. Record it and decide whether to clamp positions at zero (the cost: the first X samples of the shape are wrong instead).
+
+## Results
+
+| Date | Live | Buffer | Run | X (smp) | Marker offset | Summary line | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | |
