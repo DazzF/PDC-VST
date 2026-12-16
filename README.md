@@ -19,6 +19,18 @@ See the [problem statement](docs/problem-statement.md) for the full background a
 | `tests/` | Unit and timing tests |
 | `tools/` | Build scripts and measurement helpers |
 
+## Building
+
+Needs CMake 3.22+ and a C++20 compiler (Visual Studio 2026 Build Tools on Windows, Xcode on macOS). JUCE 8.0.13 is downloaded automatically, or point `PDC_JUCE_DIR` at a local copy.
+
+```powershell
+cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DPDC_JUCE_DIR=C:/Development/JUCE-8.0.13
+cmake --build build --config Debug
+.\build\tests\PdcTests_artefacts\Debug\PdcTests.exe
+```
+
+The VST3 is written to `build/PdcHost_artefacts/<config>/VST3/PDC Host.vst3`. Copy it to `C:\Program Files\Common Files\VST3` to load it in Live.
+
 ## Status
 
-Research phase. No code yet.
+Scaffold. The chain, per-slot timing correction and unit tests work. The plugin loads VST3s from a file picker and lists each slot's latency and offsets. Not done yet: state save and recall, bypass, slot removal and reordering in the UI, host profiles, and testing in Live with real plugins. The design is in [ADR 0001](docs/decisions/0001-graph-with-slot-wrappers.md).
