@@ -51,3 +51,4 @@ The problem is confirmed for a mode if the "on" run's mean offset is −X ± 1 s
 | 2026-12-16 | 12 Suite | 2048 | 1c (linear phase) | 4032 | 16 | mean −4031.52 smp, min −4032, max −4031, 0/31 within ±1 | −X exactly after baseline. [Log](runs/TP-01-2026-12-16.md) |
 | 2026-12-16 | 12 Suite | 2048 | 2b (audio trigger, Pro-MB on) | 960 | 16 | mean −96.00 smp, min −96, max −96, 0/31 within ±1 | Only −2 ms, not −X. [Log](runs/TP-01-2026-12-16.md) |
 | 2026-12-16 | 12 Suite | 2048 | 2a (audio trigger, Pro-MB deleted) | 0 | 977 (Audio mode) | mean −96.00 smp, min −96, max −96, 0/31 within ±1 | 2b − 2a = 0: Live aligns the sidechain; sidechain claim not reproduced. [Log](runs/TP-01-2026-12-16.md) |
+| 2026-12-16 | 12 Suite | 2048 | 3a (MIDI trigger, Pro-MB deleted) | 0 | 305 (MIDI mode) | mean −94.52 smp, min −95, max −94, 0/31 within ±1 | MIDI baseline. [Log](runs/TP-01-2026-12-16.md) |
