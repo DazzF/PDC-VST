@@ -68,3 +68,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-02 run C:** Pro-MB on an unrelated track: −96, C − A = 0.
 - **TP-02 complete, pass.** Live aligns the sidechain with the receiving device wherever latency sits (sender pre/post tap, receiver before/after, elsewhere). The host's sidechain input is therefore aligned, and its per-slot sidechain delay is the right correction. [Conclusion](test-plans/runs/TP-02-2026-12-16.md#tp-02-conclusion).
 - **Next:** build a Release of PDC Host and run TP-03, TP-04, TP-06 (TP-05 before v2).
+- **Saved the Live set** to `tests/Ableton Test Project/` and committed it. Its `Creator` attribute gives the exact Live version: **12.4.17**, now recorded in the TP-01 and TP-02 logs. Samples are referenced relatively from `signals/` (regenerated, gitignored).
