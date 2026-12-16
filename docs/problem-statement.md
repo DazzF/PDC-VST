@@ -210,7 +210,7 @@ The main constraint is that the host can only correct timing inside itself.
 
 **Open questions**
 
-- [ ] Confirm that Live 12 aligns an incoming sidechain with the input of the first device on the receiving track.
+- [x] Confirm that Live 12 aligns an incoming sidechain with the input of the first device on the receiving track. Yes, and more: TP-01 showed Live aligns it with *any* device on the track, including one after a latent device. Limits (latency on the sending track, Pre FX taps) still to test in TP-02.
 - [x] Do PatchWork or Metaplugin already compensate sidechain and song position per hosted plugin? Not as documented: PatchWork feeds the sidechain dry to every plugin, and neither documents a song position shift. Metaplugin's sidechain pins still need a hands-on test. See [prior-art research](research/2026-12-16-prior-art-plugin-chainers.md).
 - [ ] How do ShaperBox 3 and Pro-MB handle a shifted song position, including negative positions at the start of playback?
 - [ ] Confirm that Live 12 sends MIDI from another track to an audio-effect VST3 via MIDI To, and that ShaperBox 3 accepts MIDI triggers when hosted.

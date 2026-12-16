@@ -35,7 +35,7 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 ### Test plans
 - [Test plans](test-plans/README.md) TP-01 to TP-07 and a shared [method](test-plans/method.md): sample-accurate signals, export from 1.1.1, `tools/measure_offsets.py` reports offsets from the grid in samples. Tools checked against synthetic files with known offsets.
 
-### TP-01 session 1 (in progress)
+### TP-01 session 1 (complete)
 - Run log: [runs/TP-01-2026-12-16.md](test-plans/runs/TP-01-2026-12-16.md).
 - Setup: Live 12, ASIO "Studio USB", 48 kHz, buffer 2048, 124 BPM.
 - Pro-MB (one band 1–4 kHz, threshold 0 dB, Dynamic Phase, lookahead 20 ms) reports **X = 960 samples (20 ms)**. ShaperBox 3 reports **16 samples (0.33 ms)**.
@@ -54,3 +54,6 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **Implication for the design:** the core value of PDC Host in Live is the **per-plugin song position shift**. The per-plugin sidechain and MIDI delays are still needed *inside* the host (Live cannot see the hosted chain), but they recreate what Live already does on a plain track rather than fixing a Live fault. Worth revisiting the positioning and, possibly, a lighter "song position only" design (see TP-04/TP-05).
 - **Run 1b-128:** at buffer 128 the tempo-sync duck is again **−960**, identical to buffer 2048. Independent of buffer size.
 - **Run 2b-128:** audio trigger at buffer 128 is again **−96** (same as 2a/2b). Independent of buffer size.
+- **Run 3b-128:** MIDI trigger at buffer 128 again **−94.5**, same as at 2048.
+- **TP-01 complete.** Tempo sync: −X exactly, independent of buffer size. Audio sidechain and MIDI triggers: no error, Live delays both to the receiving device. Open question 1 ticked in the problem statement (Live aligns a sidechain with any device on the track). [Conclusion](test-plans/runs/TP-01-2026-12-16.md#tp-01-conclusion).
+- **Next:** TP-02 runs B and E (latency on the sending track, Pre FX tap); then TP-03, TP-04 and TP-06 with a Release build of PDC Host.
