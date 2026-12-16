@@ -1,4 +1,5 @@
 #include "host/PluginEditor.h"
+#include "host/MissingPlugin.h"
 #include "host/PluginProcessor.h"
 
 namespace pdc
@@ -79,7 +80,12 @@ HostEditor::HostEditor (HostProcessor& p)
 {
     addAndMakeVisible (loadButton);
     addAndMakeVisible (totalLabel);
+    addAndMakeVisible (missingLabel);
+    missingLabel.setColour (juce::Label::textColourId, juce::Colours::orange);
     loadButton.onClick = [this] { chooseAndLoadPlugin(); };
+
+    // Hosted editors must close before their plugins are deleted (state restore, slot removal).
+    processor.getChain().onBeforeSlotsRemoved = [this] { windows.clear(); };
 
     setResizable (true, true);
     setSize (720, 320);
@@ -89,6 +95,7 @@ HostEditor::HostEditor (HostProcessor& p)
 
 HostEditor::~HostEditor()
 {
+    processor.getChain().onBeforeSlotsRemoved = nullptr;
     windows.clear();
 }
 
@@ -105,7 +112,9 @@ void HostEditor::resized()
     top.removeFromLeft (8);
     totalLabel.setBounds (top);
 
-    r.removeFromTop (8);
+    r.removeFromTop (4);
+    missingLabel.setBounds (r.removeFromTop (missingLabel.getText().isEmpty() ? 0 : 24));
+    r.removeFromTop (4);
 
     for (auto& row : rows)
         row->setBounds (r.removeFromTop (32));
@@ -121,7 +130,7 @@ void HostEditor::refreshSlots()
     const auto infos = processor.getChain().getSlotInfo();
     const auto sampleRate = processor.getSampleRate();
 
-    if ((int) infos.size() != shownSlotCount)
+    if (processor.getChain().getChangeCount() != shownChangeCount)
     {
         rows.clear();
 
@@ -131,7 +140,13 @@ void HostEditor::refreshSlots()
             addAndMakeVisible (*rows.back());
         }
 
-        shownSlotCount = (int) infos.size();
+        shownChangeCount = processor.getChain().getChangeCount();
+
+        const auto& missing = processor.getMissingPlugins();
+        missingLabel.setText (missing.isEmpty() ? juce::String()
+                                                : "Not installed or failed to load (kept as pass-through, settings saved): "
+                                                      + missing.joinIntoString (", "),
+                              juce::dontSendNotification);
         resized();
     }
 
@@ -171,7 +186,7 @@ void HostEditor::openHostedEditor (int slotIndex)
 {
     auto* slot = processor.getChain().getSlot (slotIndex);
 
-    if (slot == nullptr)
+    if (slot == nullptr || dynamic_cast<MissingPlugin*> (&slot->getHosted()) != nullptr)
         return;
 
     windows.push_back (std::make_unique<HostedWindow> (slot->getHosted(), [this] (HostedWindow* w)

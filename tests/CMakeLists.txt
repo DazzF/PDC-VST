@@ -4,7 +4,8 @@ target_sources(PdcTests PRIVATE
     Main.cpp
     ShiftedPlayHeadTests.cpp
     MidiDelayQueueTests.cpp
-    ChainTimingTests.cpp)
+    ChainTimingTests.cpp
+    ChainStateTests.cpp)
 
 target_compile_definitions(PdcTests PRIVATE
     JUCE_WEB_BROWSER=0

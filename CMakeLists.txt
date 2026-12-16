@@ -29,7 +29,8 @@ endif()
 add_library(pdc_core INTERFACE)
 target_sources(pdc_core INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/src/host/SlotProcessor.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/host/Chain.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/host/Chain.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/host/ChainState.cpp")
 target_include_directories(pdc_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 juce_add_plugin(PdcHost

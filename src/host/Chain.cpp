@@ -57,6 +57,7 @@ int Chain::addSlot (std::unique_ptr<juce::AudioProcessor> plugin, int index)
         index = getNumSlots();
 
     slots.insert (slots.begin() + index, node);
+    ++changeCount;
     rebuild();
     return index;
 }
@@ -66,10 +67,33 @@ void Chain::removeSlot (int index)
     if (! juce::isPositiveAndBelow (index, getNumSlots()))
         return;
 
+    if (onBeforeSlotsRemoved != nullptr)
+        onBeforeSlotsRemoved();
+
     auto node = slots[(size_t) index];
     node->getProcessor()->removeListener (this);
     slots.erase (slots.begin() + index);
     graph.removeNode (node->nodeID, UpdateKind::none);
+    ++changeCount;
+    rebuild();
+}
+
+void Chain::clear()
+{
+    if (slots.empty())
+        return;
+
+    if (onBeforeSlotsRemoved != nullptr)
+        onBeforeSlotsRemoved();
+
+    for (auto& node : slots)
+    {
+        node->getProcessor()->removeListener (this);
+        graph.removeNode (node->nodeID, UpdateKind::none);
+    }
+
+    slots.clear();
+    ++changeCount;
     rebuild();
 }
 
@@ -81,6 +105,7 @@ void Chain::moveSlot (int fromIndex, int toIndex)
     auto node = slots[(size_t) fromIndex];
     slots.erase (slots.begin() + fromIndex);
     slots.insert (slots.begin() + toIndex, node);
+    ++changeCount;
     rebuild();
 }
 

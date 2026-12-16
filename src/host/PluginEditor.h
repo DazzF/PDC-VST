@@ -36,10 +36,11 @@ private:
     HostProcessor& processor;
     juce::TextButton loadButton { "Load plugin..." };
     juce::Label totalLabel;
+    juce::Label missingLabel;
     std::vector<std::unique_ptr<SlotRow>> rows;
     std::vector<std::unique_ptr<HostedWindow>> windows;
     std::unique_ptr<juce::FileChooser> chooser;
-    int shownSlotCount = -1;
+    int shownChangeCount = -1;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HostEditor)
 };

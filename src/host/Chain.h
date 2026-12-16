@@ -49,6 +49,15 @@ public:
     void removeSlot (int index);
     void moveSlot (int fromIndex, int toIndex);
 
+    /** Removes every slot and rebuilds. */
+    void clear();
+
+    /** Called before any slot's plugin is deleted, so editor windows can close first. */
+    std::function<void()> onBeforeSlotsRemoved;
+
+    /** Increments whenever slots are added, removed or moved. */
+    int getChangeCount() const noexcept              { return changeCount; }
+
     int getNumSlots() const noexcept                 { return (int) slots.size(); }
     SlotProcessor* getSlot (int index) const;
     std::vector<SlotInfo> getSlotInfo() const;
@@ -71,6 +80,7 @@ private:
     juce::AudioProcessorGraph::Node::Ptr audioIn, audioOut, midiIn;
     std::vector<juce::AudioProcessorGraph::Node::Ptr> slots;
     int lastReportedLatency = 0;
+    int changeCount = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Chain)
 };

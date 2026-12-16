@@ -12,17 +12,21 @@ namespace pdc
     Buses: main stereo in/out and an optional stereo sidechain input (Live: Sidechain > Audio From).
     Accepts MIDI (Live: MIDI To this track > PDC Host).
 */
-class HostProcessor final : public juce::AudioProcessor
+class HostProcessor final : public juce::AudioProcessor,
+                            private juce::AsyncUpdater
 {
 public:
     HostProcessor();
-    ~HostProcessor() override = default;
+    ~HostProcessor() override;
 
     Chain& getChain() noexcept                                { return chain; }
     juce::AudioPluginFormatManager& getFormatManager() noexcept { return formatManager; }
 
     /** Loads the first plugin found in a VST3 file at the end of the chain. Message thread. */
     juce::Result loadPlugin (const juce::File& file);
+
+    /** Names of plugins that could not be loaded when the state was last restored. */
+    const juce::StringArray& getMissingPlugins() const noexcept { return missingPlugins; }
 
     //==============================================================================
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
@@ -46,14 +50,24 @@ public:
     const juce::String getProgramName (int) override          { return {}; }
     void changeProgramName (int, const juce::String&) override {}
 
-    // TODO: save hosted plugin descriptions and states (requirement "Saves and recalls state").
-    void getStateInformation (juce::MemoryBlock&) override    {}
-    void setStateInformation (const void*, int) override      {}
+    /** Saves the chain (plugins, order, each plugin's state). See ChainState. */
+    void getStateInformation (juce::MemoryBlock&) override;
+
+    /** Restores the chain. Plugins are created on the message thread; if called on another thread
+        the restore is deferred to it. */
+    void setStateInformation (const void*, int) override;
 
 private:
+    void restoreState (const juce::XmlElement&);
+    void handleAsyncUpdate() override;
+
     Chain chain;
     juce::AudioPluginFormatManager formatManager;
     juce::AudioBuffer<float> graphBuffer; // main + sidechain, so the graph always sees four inputs
+    juce::StringArray missingPlugins;
+
+    juce::CriticalSection pendingLock;
+    std::unique_ptr<juce::XmlElement> pendingState;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HostProcessor)
 };

@@ -1,4 +1,5 @@
 #include "host/PluginProcessor.h"
+#include "host/ChainState.h"
 #include "host/PluginEditor.h"
 
 namespace pdc
@@ -13,6 +14,63 @@ HostProcessor::HostProcessor()
     juce::addDefaultFormatsToManager (formatManager);
 
     chain.onLatencyChanged = [this] { setLatencySamples (chain.getTotalLatencySamples()); };
+}
+
+HostProcessor::~HostProcessor()
+{
+    cancelPendingUpdate();
+}
+
+void HostProcessor::getStateInformation (juce::MemoryBlock& destData)
+{
+    if (const auto xml = ChainState::save (chain))
+        copyXmlToBinary (*xml, destData);
+}
+
+void HostProcessor::setStateInformation (const void* data, int sizeInBytes)
+{
+    auto xml = getXmlFromBinary (data, sizeInBytes);
+
+    if (xml == nullptr)
+        return;
+
+    if (juce::MessageManager::existsAndIsCurrentThread())
+    {
+        restoreState (*xml);
+        return;
+    }
+
+    const juce::ScopedLock sl (pendingLock);
+    pendingState = std::move (xml);
+    triggerAsyncUpdate();
+}
+
+void HostProcessor::handleAsyncUpdate()
+{
+    std::unique_ptr<juce::XmlElement> xml;
+
+    {
+        const juce::ScopedLock sl (pendingLock);
+        xml = std::move (pendingState);
+    }
+
+    if (xml != nullptr)
+        restoreState (*xml);
+}
+
+void HostProcessor::restoreState (const juce::XmlElement& xml)
+{
+    const auto sampleRate = getSampleRate() > 0.0 ? getSampleRate() : 44100.0;
+    const auto maxBlock   = getBlockSize() > 0 ? getBlockSize() : 512;
+
+    const auto result = ChainState::restore (chain, xml,
+        [&] (const juce::PluginDescription& description, juce::String& error) -> std::unique_ptr<juce::AudioProcessor>
+        {
+            return formatManager.createPluginInstance (description, sampleRate, maxBlock, error);
+        });
+
+    missingPlugins = result.missing;
+    setLatencySamples (chain.getTotalLatencySamples());
 }
 
 juce::Result HostProcessor::loadPlugin (const juce::File& file)
