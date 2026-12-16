@@ -53,3 +53,4 @@ The problem is confirmed for a mode if the "on" run's mean offset is −X ± 1 s
 | 2026-12-16 | 12 Suite | 2048 | 2a (audio trigger, Pro-MB deleted) | 0 | 977 (Audio mode) | mean −96.00 smp, min −96, max −96, 0/31 within ±1 | 2b − 2a = 0: Live aligns the sidechain; sidechain claim not reproduced. [Log](runs/TP-01-2026-12-16.md) |
 | 2026-12-16 | 12 Suite | 2048 | 3a (MIDI trigger, Pro-MB deleted) | 0 | 305 (MIDI mode) | mean −94.52 smp, min −95, max −94, 0/31 within ±1 | MIDI baseline. [Log](runs/TP-01-2026-12-16.md) |
 | 2026-12-16 | 12 Suite | 2048 | 3b (MIDI trigger, Pro-MB on) | 960 | 305 (MIDI mode) | mean −94.52 smp, min −95, max −94, 0/31 within ±1 | 3b − 3a = 0: Live delays MIDI; MIDI fault not reproduced. [Log](runs/TP-01-2026-12-16.md) |
+| 2026-12-16 | 12 Suite | 128 | 1b-128 (tempo sync, Pro-MB on) | 960 | 16 | mean −959.52 smp, min −960, max −959, 0/31 within ±1 | Same as at 2048. [Log](runs/TP-01-2026-12-16.md) |
