@@ -61,3 +61,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 ### TP-02 session 1 (in progress)
 
 - Started straight after TP-01 in the same Live set, at buffer 128. Run order D, A, B, E, C to minimise changes. [Run log](test-plans/runs/TP-02-2026-12-16.md).
+- **TP-02 run D:** Pro-MB after ShaperBox on Bass: −96, unchanged. Latency after the receiver does not move the sidechain.

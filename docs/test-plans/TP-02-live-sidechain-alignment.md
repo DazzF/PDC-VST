@@ -32,4 +32,4 @@ If B differs from A by Kick's latency, Live does not compensate the sending side
 
 | Date | Live | Buffer | Run | Latencies (Kick / Bass / Other) | Summary line | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| 2026-12-16 | 12 Suite | 128 | D (Pro-MB after ShaperBox on Bass) | 0 / 960 after / 0 | mean −96.00 smp, min −96, max −96, 0/31 within ±1 | Same as TP-01 2a. [Log](runs/TP-02-2026-12-16.md) |
