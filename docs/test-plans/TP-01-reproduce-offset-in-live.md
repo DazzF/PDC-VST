@@ -45,3 +45,4 @@ The problem is confirmed for a mode if the "on" run's mean offset is −X ± 1 s
 | Date | Live | Buffer | Run | X (smp) | ShaperBox latency | Summary line from measure_offsets | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-16 | 12 | 2048 | 1a (Pro-MB switched off) | 960 | 16 | mean −959.52 smp, min −960, max −959, 0/31 within ±1 | Switched-off device keeps its latency; full offset remains. [Log](runs/TP-01-2026-12-16.md) |
+| 2026-12-16 | 12 | 2048 | 1b (Pro-MB on) | 960 | 16 | mean −959.52 smp, min −960, max −959, 0/31 within ±1 | Tempo-sync fault confirmed: −X. [Log](runs/TP-01-2026-12-16.md) |
