@@ -124,6 +124,19 @@ public:
             expectEquals (restored.getSlot (1)->getInputOffsetSamples(), 100, "offsets recomputed on restore");
         }
 
+        beginTest ("bypass is saved and restored");
+        {
+            Chain original;
+            original.addSlot (std::make_unique<FakeInstance> ("Lookahead MB", 100));
+            original.addSlot (std::make_unique<FakeInstance> ("Shaper", 0));
+            original.setSlotBypassed (1, true);
+
+            Chain restored;
+            ChainState::restore (restored, *ChainState::save (original), allInstalled);
+            expect (! restored.getSlot (0)->isBypassed());
+            expect (restored.getSlot (1)->isBypassed());
+        }
+
         beginTest ("state survives a binary round trip as the host stores it");
         {
             Chain original;

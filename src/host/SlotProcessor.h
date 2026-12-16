@@ -29,6 +29,11 @@ public:
     juce::AudioProcessor& getHosted() noexcept               { return *hosted; }
     const juce::AudioProcessor& getHosted() const noexcept   { return *hosted; }
 
+    /** Bypass: the hosted plugin is not processed, but main audio is still delayed by its latency,
+        so the chain's timing and reported latency do not change. Any thread. */
+    void setBypassed (bool shouldBypass);
+    bool isBypassed() const noexcept                         { return bypassed.load(); }
+
     /** Total latency of the slots before this one. Set by Chain on every rebuild. */
     void setInputOffsetSamples (int offsetSamples);
     int getInputOffsetSamples() const noexcept               { return inputOffset.load(); }
@@ -69,11 +74,20 @@ private:
     void audioProcessorChanged (juce::AudioProcessor*, const juce::AudioProcessorListener::ChangeDetails&) override;
 
     void configureHostedLayout();
+    void resizeBypassDelay (int lengthInSamples);
+    void processBypassed (juce::AudioBuffer<float>&);
 
     std::unique_ptr<juce::AudioProcessor> hosted;
     ShiftedPlayHead playHead;
     MidiDelayQueue midiDelay;
     std::atomic<int> inputOffset { 0 };
+
+    // Delay line used while bypassed, exactly the hosted latency long. Resized off the audio
+    // thread; the audio thread only try-locks and outputs silence for a block if it loses the race.
+    std::atomic<bool> bypassed { false };
+    juce::SpinLock bypassDelayLock;
+    juce::AudioBuffer<float> bypassDelay;
+    int bypassWritePos = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SlotProcessor)
 };

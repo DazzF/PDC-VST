@@ -15,36 +15,107 @@ namespace
 }
 
 //==============================================================================
-/** One row per hosted plugin: name, latency, sidechain delay, song position offset, edit button. */
-class HostEditor::SlotRow final : public juce::Component
+/** One row per hosted plugin: drag handle, bypass, name and timing, Edit and Remove.
+    Rows are drop targets: dropping a row on another moves it to that position. */
+class HostEditor::SlotRow final : public juce::Component,
+                                  public juce::DragAndDropTarget
 {
 public:
-    explicit SlotRow (std::function<void()> onEdit)
+    struct Callbacks
     {
-        addAndMakeVisible (text);
-        addAndMakeVisible (editButton);
-        editButton.onClick = std::move (onEdit);
+        std::function<void()> edit, remove;
+        std::function<void (bool)> setBypassed;
+        std::function<void (int from, int to)> move;
+    };
+
+    SlotRow (int slotIndex, Callbacks cb)
+        : index (slotIndex), callbacks (std::move (cb))
+    {
+        handle.setText (juce::String::fromUTF8 ("\xe2\x89\xa1"), juce::dontSendNotification); // "≡"
+        handle.setJustificationType (juce::Justification::centred);
+        handle.setMouseCursor (juce::MouseCursor::DraggingHandCursor);
+        handle.setTooltip ("Drag to reorder");
+        handle.addMouseListener (this, false);
+
+        activeToggle.setButtonText ("On");
+        activeToggle.setTooltip ("Off bypasses the plugin but keeps its latency, so timing does not change");
+        activeToggle.onClick = [this] { callbacks.setBypassed (! activeToggle.getToggleState()); };
+
+        editButton.onClick   = [this] { callbacks.edit(); };
+        removeButton.onClick = [this] { callbacks.remove(); };
+
+        for (auto* c : std::initializer_list<juce::Component*> { &handle, &activeToggle, &text, &editButton, &removeButton })
+            addAndMakeVisible (c);
     }
 
     void update (const Chain::SlotInfo& info, double sampleRate)
     {
+        activeToggle.setToggleState (! info.bypassed, juce::dontSendNotification);
         text.setText (info.name
                         + "   latency " + samplesToText (info.latencySamples, sampleRate)
                         + "   sidechain/MIDI delay " + samplesToText (info.inputOffsetSamples, sampleRate)
                         + "   song position -" + samplesToText (info.inputOffsetSamples, sampleRate),
                       juce::dontSendNotification);
+        text.setAlpha (info.bypassed ? 0.5f : 1.0f);
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        if (dropHighlight)
+        {
+            g.setColour (findColour (juce::TextButton::buttonOnColourId));
+            g.drawRect (getLocalBounds(), 2);
+        }
     }
 
     void resized() override
     {
         auto r = getLocalBounds().reduced (4);
-        editButton.setBounds (r.removeFromRight (60));
+        handle.setBounds (r.removeFromLeft (24));
+        activeToggle.setBounds (r.removeFromLeft (52));
+        removeButton.setBounds (r.removeFromRight (70));
+        r.removeFromRight (4);
+        editButton.setBounds (r.removeFromRight (50));
         text.setBounds (r);
     }
 
+    void mouseDrag (const juce::MouseEvent& e) override
+    {
+        if (e.eventComponent != &handle)
+            return;
+
+        if (auto* container = juce::DragAndDropContainer::findParentDragContainerFor (this))
+            if (! container->isDragAndDropActive())
+                container->startDragging (index, this);
+    }
+
+    bool isInterestedInDragSource (const SourceDetails& details) override
+    {
+        return details.description.isInt() && (int) details.description != index;
+    }
+
+    void itemDragEnter (const SourceDetails&) override  { setHighlight (true); }
+    void itemDragExit (const SourceDetails&) override   { setHighlight (false); }
+
+    void itemDropped (const SourceDetails& details) override
+    {
+        setHighlight (false);
+        callbacks.move ((int) details.description, index);
+    }
+
 private:
-    juce::Label text;
-    juce::TextButton editButton { "Edit" };
+    void setHighlight (bool shouldHighlight)
+    {
+        dropHighlight = shouldHighlight;
+        repaint();
+    }
+
+    const int index;
+    Callbacks callbacks;
+    juce::Label handle, text;
+    juce::ToggleButton activeToggle;
+    juce::TextButton editButton { "Edit" }, removeButton { "Remove" };
+    bool dropHighlight = false;
 };
 
 //==============================================================================
@@ -88,7 +159,7 @@ HostEditor::HostEditor (HostProcessor& p)
     processor.getChain().onBeforeSlotsRemoved = [this] { windows.clear(); };
 
     setResizable (true, true);
-    setSize (720, 320);
+    setSize (820, 320);
     refreshSlots();
     startTimerHz (5);
 }
@@ -136,7 +207,16 @@ void HostEditor::refreshSlots()
 
         for (size_t i = 0; i < infos.size(); ++i)
         {
-            rows.push_back (std::make_unique<SlotRow> ([this, i] { openHostedEditor ((int) i); }));
+            const auto index = (int) i;
+            auto& chain = processor.getChain();
+
+            SlotRow::Callbacks callbacks;
+            callbacks.edit        = [this, index] { openHostedEditor (index); };
+            callbacks.remove      = [this, &chain, index] { chain.removeSlot (index); postRefresh(); };
+            callbacks.setBypassed = [this, &chain, index] (bool b) { chain.setSlotBypassed (index, b); postRefresh(); };
+            callbacks.move        = [this, &chain] (int from, int to) { chain.moveSlot (from, to); postRefresh(); };
+
+            rows.push_back (std::make_unique<SlotRow> (index, std::move (callbacks)));
             addAndMakeVisible (*rows.back());
         }
 
@@ -156,6 +236,15 @@ void HostEditor::refreshSlots()
     totalLabel.setText ("Total latency reported to host: "
                             + samplesToText (processor.getChain().getTotalLatencySamples(), sampleRate),
                         juce::dontSendNotification);
+}
+
+void HostEditor::postRefresh()
+{
+    juce::MessageManager::callAsync ([safeThis = juce::Component::SafePointer<HostEditor> (this)]
+    {
+        if (safeThis != nullptr)
+            safeThis->refreshSlots();
+    });
 }
 
 void HostEditor::chooseAndLoadPlugin()

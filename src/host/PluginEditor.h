@@ -11,10 +11,12 @@ namespace pdc
 
 class HostProcessor;
 
-/** Scaffold editor: load a plugin, list the chain with each slot's latency and timing offset,
-    and open hosted plugin windows. The rack layout and host profiles come later.
+/** Scaffold editor: load plugins, list the chain with each slot's latency and timing offset,
+    bypass, remove or drag slots to reorder, and open hosted plugin windows.
+    The rack layout and host profiles come later.
 */
 class HostEditor final : public juce::AudioProcessorEditor,
+                         public juce::DragAndDropContainer,
                          private juce::Timer
 {
 public:
@@ -28,6 +30,7 @@ private:
     void timerCallback() override;
     void chooseAndLoadPlugin();
     void refreshSlots();
+    void postRefresh(); // refresh after the current callback returns, so rows are never deleted mid-click
     void openHostedEditor (int slotIndex);
 
     class SlotRow;

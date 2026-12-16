@@ -33,6 +33,7 @@ public:
         juce::String name;
         int latencySamples = 0;
         int inputOffsetSamples = 0; // sidechain delay, MIDI delay and song position offset
+        bool bypassed = false;
     };
 
     Chain();
@@ -48,6 +49,9 @@ public:
     int addSlot (std::unique_ptr<juce::AudioProcessor> plugin, int index = -1);
     void removeSlot (int index);
     void moveSlot (int fromIndex, int toIndex);
+
+    /** Bypasses a slot. Its latency is kept (see SlotProcessor::setBypassed), so no rebuild is needed. */
+    void setSlotBypassed (int index, bool shouldBypass);
 
     /** Removes every slot and rebuilds. */
     void clear();

@@ -109,6 +109,12 @@ void Chain::moveSlot (int fromIndex, int toIndex)
     rebuild();
 }
 
+void Chain::setSlotBypassed (int index, bool shouldBypass)
+{
+    if (auto* slot = getSlot (index))
+        slot->setBypassed (shouldBypass);
+}
+
 SlotProcessor* Chain::getSlot (int index) const
 {
     if (! juce::isPositiveAndBelow (index, getNumSlots()))
@@ -124,7 +130,7 @@ std::vector<Chain::SlotInfo> Chain::getSlotInfo() const
     for (int i = 0; i < getNumSlots(); ++i)
     {
         const auto* slot = getSlot (i);
-        result.push_back ({ slot->getName(), slot->getLatencySamples(), slot->getInputOffsetSamples() });
+        result.push_back ({ slot->getName(), slot->getLatencySamples(), slot->getInputOffsetSamples(), slot->isBypassed() });
     }
 
     return result;

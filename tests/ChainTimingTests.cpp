@@ -250,6 +250,71 @@ public:
             expect (stubAt (chain, 1).sidechainImpulses == std::vector<int64_t> { 1300 });
         }
 
+        beginTest ("a bypassed latent plugin is skipped but its latency is kept, so timing does not change");
+        {
+            Chain chain;
+            chain.addSlot (std::make_unique<StubPlugin> (100));
+            chain.addSlot (std::make_unique<StubPlugin> (0));
+            chain.prepare (sampleRate, 64);
+
+            chain.setSlotBypassed (0, true);
+            expect (chain.getSlotInfo()[0].bypassed);
+            expectEquals (chain.getTotalLatencySamples(), 100);
+            expectEquals (chain.getSlot (1)->getInputOffsetSamples(), 100);
+
+            const auto run = play (chain, 64, 1000, 2048);
+
+            expect (stubAt (chain, 0).mainImpulses.empty(), "bypassed plugin is not processed");
+            expect (stubAt (chain, 0).midiNotes.empty());
+            expect (stubAt (chain, 1).mainImpulses      == std::vector<int64_t> { 1100 }, "audio still delayed by the bypassed latency");
+            expect (stubAt (chain, 1).sidechainImpulses == std::vector<int64_t> { 1100 });
+            expect (run.outputImpulses == std::vector<int64_t> { 1100 });
+        }
+
+        beginTest ("bypass with a delay longer than one block, then un-bypass");
+        {
+            Chain chain;
+            chain.addSlot (std::make_unique<StubPlugin> (300));
+            chain.prepare (sampleRate, 64);
+            chain.setSlotBypassed (0, true);
+            expect (play (chain, 64, 1000, 2048).outputImpulses == std::vector<int64_t> { 1300 });
+
+            chain.setSlotBypassed (0, false);
+            chain.prepare (sampleRate, 64); // restart the stub's clock
+            const auto run = play (chain, 64, 1000, 2048);
+            expect (stubAt (chain, 0).mainImpulses == std::vector<int64_t> { 1000 }, "processing resumes");
+            expect (run.outputImpulses == std::vector<int64_t> { 1300 });
+        }
+
+        beginTest ("a bypassed plugin with no latency passes audio straight through");
+        {
+            Chain chain;
+            chain.addSlot (std::make_unique<StubPlugin> (0));
+            chain.prepare (sampleRate, 64);
+            chain.setSlotBypassed (0, true);
+            expect (play (chain, 64, 1000, 2048).outputImpulses == std::vector<int64_t> { 1000 });
+        }
+
+        beginTest ("removing a latent plugin removes its offset from the plugins after it");
+        {
+            Chain chain;
+            chain.addSlot (std::make_unique<StubPlugin> (100));
+            chain.addSlot (std::make_unique<StubPlugin> (0));
+            chain.prepare (sampleRate, 64);
+
+            int removedCallbacks = 0;
+            chain.onBeforeSlotsRemoved = [&] { ++removedCallbacks; };
+            chain.removeSlot (0);
+
+            expectEquals (removedCallbacks, 1, "editor windows are told before the plugin is deleted");
+            expectEquals (chain.getNumSlots(), 1);
+            expectEquals (chain.getTotalLatencySamples(), 0);
+            expectEquals (chain.getSlot (0)->getInputOffsetSamples(), 0);
+
+            chain.prepare (sampleRate, 64);
+            expect (play (chain, 64, 1000, 2048).outputImpulses == std::vector<int64_t> { 1000 });
+        }
+
         beginTest ("reordering moves the offsets with the plugins");
         {
             Chain chain;
@@ -261,6 +326,28 @@ public:
             chain.moveSlot (1, 0);
             expectEquals (chain.getSlot (0)->getInputOffsetSamples(), 0);
             expectEquals (chain.getSlot (1)->getInputOffsetSamples(), 100);
+
+            // The moved plugins carry their timing: sidechain now reaches the second slot 100 late.
+            chain.prepare (sampleRate, 64);
+            play (chain, 64, 1000, 2048);
+            expect (stubAt (chain, 1).sidechainImpulses == std::vector<int64_t> { 1100 });
+        }
+
+        beginTest ("moving the first slot to the end");
+        {
+            Chain chain;
+            chain.addSlot (std::make_unique<StubPlugin> (100));
+            chain.addSlot (std::make_unique<StubPlugin> (50));
+            chain.addSlot (std::make_unique<StubPlugin> (0));
+            chain.prepare (sampleRate, 64);
+
+            chain.moveSlot (0, 2);
+            expectEquals (chain.getSlot (0)->getLatencySamples(), 50);
+            expectEquals (chain.getSlot (1)->getLatencySamples(), 0);
+            expectEquals (chain.getSlot (2)->getLatencySamples(), 100);
+            expectEquals (chain.getSlot (1)->getInputOffsetSamples(), 50);
+            expectEquals (chain.getSlot (2)->getInputOffsetSamples(), 50);
+            expectEquals (chain.getTotalLatencySamples(), 150);
         }
     }
 };

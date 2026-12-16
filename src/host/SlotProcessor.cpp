@@ -3,6 +3,8 @@
 namespace pdc
 {
 
+static constexpr int numMainChannels = 2;
+
 SlotProcessor::SlotProcessor (std::unique_ptr<juce::AudioProcessor> hostedPlugin)
     : juce::AudioProcessor (BusesProperties()
                                 .withInput  ("Input",     juce::AudioChannelSet::stereo(), true)
@@ -14,6 +16,7 @@ SlotProcessor::SlotProcessor (std::unique_ptr<juce::AudioProcessor> hostedPlugin
     hosted->setPlayHead (&playHead);
     hosted->addListener (this);
     setLatencySamples (hosted->getLatencySamples());
+    resizeBypassDelay (hosted->getLatencySamples());
 }
 
 SlotProcessor::~SlotProcessor()
@@ -27,6 +30,68 @@ void SlotProcessor::setInputOffsetSamples (int offsetSamples)
     inputOffset.store (offsetSamples);
     playHead.setOffsetSamples (offsetSamples);
     midiDelay.setDelaySamples (offsetSamples);
+}
+
+void SlotProcessor::setBypassed (bool shouldBypass)
+{
+    if (bypassed.load() == shouldBypass)
+        return;
+
+    if (shouldBypass)
+    {
+        // Start the bypass delay from silence rather than audio left from an earlier bypass.
+        const juce::SpinLock::ScopedLockType lock (bypassDelayLock);
+        bypassDelay.clear();
+        bypassWritePos = 0;
+    }
+
+    bypassed.store (shouldBypass);
+}
+
+void SlotProcessor::resizeBypassDelay (int lengthInSamples)
+{
+    juce::AudioBuffer<float> fresh (numMainChannels, juce::jmax (0, lengthInSamples));
+    fresh.clear();
+
+    {
+        const juce::SpinLock::ScopedLockType lock (bypassDelayLock);
+        std::swap (bypassDelay, fresh);
+        bypassWritePos = 0;
+    }
+    // The old buffer is freed here, outside the lock.
+}
+
+void SlotProcessor::processBypassed (juce::AudioBuffer<float>& buffer)
+{
+    const auto numSamples  = buffer.getNumSamples();
+    const auto numChannels = juce::jmin (numMainChannels, buffer.getNumChannels());
+
+    const juce::SpinLock::ScopedTryLockType lock (bypassDelayLock);
+
+    if (! lock.isLocked())
+    {
+        for (int ch = 0; ch < numChannels; ++ch)
+            buffer.clear (ch, 0, numSamples);
+
+        return;
+    }
+
+    const auto length = bypassDelay.getNumSamples();
+
+    if (length == 0)
+        return; // no latency: plain pass-through
+
+    for (int i = 0; i < numSamples; ++i)
+    {
+        for (int ch = 0; ch < numChannels; ++ch)
+        {
+            const auto in = buffer.getSample (ch, i);
+            buffer.setSample (ch, i, bypassDelay.getSample (ch, bypassWritePos));
+            bypassDelay.setSample (ch, bypassWritePos, in);
+        }
+
+        bypassWritePos = (bypassWritePos + 1) % length;
+    }
 }
 
 const juce::String SlotProcessor::getName() const
@@ -68,6 +133,7 @@ void SlotProcessor::prepareToPlay (double sampleRate, int maximumExpectedSamples
     midiDelay.prepare();
 
     setLatencySamples (hosted->getLatencySamples());
+    resizeBypassDelay (hosted->getLatencySamples());
 }
 
 void SlotProcessor::releaseResources()
@@ -101,6 +167,16 @@ void SlotProcessor::processHosted (juce::AudioBuffer<FloatType>& buffer, juce::M
     playHead.setSource (getPlayHead());
     midiDelay.process (midi, buffer.getNumSamples());
 
+    if constexpr (std::is_same_v<FloatType, float>)
+    {
+        if (bypassed.load())
+        {
+            processBypassed (buffer);
+            midi.clear();
+            return;
+        }
+    }
+
     // The hosted plugin may have fewer channels than the slot (no sidechain): give it a view of the
     // channels it expects.
     const auto hostedChannels = juce::jmax (hosted->getTotalNumInputChannels(),
@@ -125,7 +201,10 @@ void SlotProcessor::audioProcessorChanged (juce::AudioProcessor*, const juce::Au
 {
     // Forward the hosted plugin's new latency; Chain listens to slots and rebuilds.
     if (details.latencyChanged)
+    {
+        resizeBypassDelay (hosted->getLatencySamples());
         setLatencySamples (hosted->getLatencySamples());
+    }
 }
 
 } // namespace pdc

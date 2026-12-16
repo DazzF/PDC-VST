@@ -38,6 +38,7 @@ std::unique_ptr<juce::XmlElement> save (const Chain& chain)
         }
 
         auto* slotXml = root->createNewChildElement (slotTag);
+        slotXml->setAttribute ("bypassed", slot->isBypassed());
         slotXml->addChildElement (description.createXml().release());
 
         juce::MemoryBlock state;
@@ -86,7 +87,8 @@ RestoreResult restore (Chain& chain, const juce::XmlElement& xml, const PluginFa
                                                       error.isNotEmpty() ? error : "Plugin could not be loaded");
         }
 
-        chain.addSlot (std::move (plugin));
+        const auto index = chain.addSlot (std::move (plugin));
+        chain.setSlotBypassed (index, slotXml->getBoolAttribute ("bypassed", false));
     }
 
     return result;

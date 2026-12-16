@@ -33,4 +33,4 @@ The VST3 is written to `build/PdcHost_artefacts/<config>/VST3/PDC Host.vst3`. Co
 
 ## Status
 
-Scaffold. The chain, per-slot timing correction and unit tests work. The plugin loads VST3s from a file picker, lists each slot's latency and offsets, and saves and recalls its chain with the Live Set; plugins that are not installed are kept as pass-through placeholders so their settings are not lost. Not done yet: bypass, slot removal and reordering in the UI, host profiles, and testing in Live with real plugins. The design is in [ADR 0001](docs/decisions/0001-graph-with-slot-wrappers.md).
+Scaffold. The chain, per-slot timing correction and unit tests work. The plugin loads VST3s from a file picker, lists each slot's latency and offsets, and saves and recalls its chain with the Live Set; plugins that are not installed are kept as pass-through placeholders so their settings are not lost. Slots can be bypassed (latency kept, so timing does not change), removed, and reordered by dragging. Not done yet: the horizontal rack layout, host profiles, and testing in Live with real plugins. The design is in [ADR 0001](docs/decisions/0001-graph-with-slot-wrappers.md).

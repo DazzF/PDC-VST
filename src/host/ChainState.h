@@ -15,7 +15,7 @@ namespace pdc
     Format (XML, stored as JUCE binary XML in the host's state):
 
         <PDCHost version="1">
-          <Slot>
+          <Slot bypassed="0|1">
             <PLUGIN .../>                    PluginDescription::createXml()
             <State>base64</State>            the hosted plugin's getStateInformation()
           </Slot>
