@@ -53,3 +53,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-01 conclusion at buffer 2048:** only **tempo sync** fails (−X exactly). Live compensates the audio sidechain and MIDI triggers per device, but does not shift the song position. Problem statement note updated.
 - **Implication for the design:** the core value of PDC Host in Live is the **per-plugin song position shift**. The per-plugin sidechain and MIDI delays are still needed *inside* the host (Live cannot see the hosted chain), but they recreate what Live already does on a plain track rather than fixing a Live fault. Worth revisiting the positioning and, possibly, a lighter "song position only" design (see TP-04/TP-05).
 - **Run 1b-128:** at buffer 128 the tempo-sync duck is again **−960**, identical to buffer 2048. Independent of buffer size.
+- **Run 2b-128:** audio trigger at buffer 128 is again **−96** (same as 2a/2b). Independent of buffer size.
