@@ -42,3 +42,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **Finding:** Live keeps a device's latency when it is switched off (Pro-MB off still reports 960 samples).
 - **Finding (run 1a):** with Pro-MB switched **off**, ShaperBox in tempo sync still ducks **−960 samples (−20 ms) early on every beat** (−959/−960, rounding of 23225.8 samples per beat). A switched-off latent device causes the full offset. ShaperBox's own 16 samples do not appear in the error.
 - **Finding (run 1b):** with Pro-MB **on**, the duck is again **−960 samples** on every beat, identical to 1a. **The tempo-sync failure mode in the problem statement is confirmed: the error is exactly X.**
+- **Check (run 1x):** with ShaperBox off, all 32 grid markers in the export are at offset 0, and Pro-MB passes the DC unchanged. Exports are sample-aligned, so the −960 is genuinely ShaperBox being early.
