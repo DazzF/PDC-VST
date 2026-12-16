@@ -44,3 +44,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **Finding (run 1b):** with Pro-MB **on**, the duck is again **−960 samples** on every beat, identical to 1a. **The tempo-sync failure mode in the problem statement is confirmed: the error is exactly X.**
 - **Check (run 1x):** with ShaperBox off, all 32 grid markers in the export are at offset 0, and Pro-MB passes the DC unchanged. Exports are sample-aligned, so the −960 is genuinely ShaperBox being early.
 - **Finding (run 1a2, true baseline):** with Pro-MB deleted, ShaperBox ducks on the grid (0/+1 sample). Run 1b minus baseline = **−960.0 samples = −X exactly**. TP-01 question 1 answered: yes.
+- **Finding (run 1c):** Pro-MB in linear phase reports **4032 samples (84 ms)**; the duck is **−4032.0** after baseline. The error is always the full latency ahead of ShaperBox, whatever it is.

@@ -48,3 +48,4 @@ The problem is confirmed for a mode if the "on" run's mean offset is −X ± 1 s
 | 2026-12-16 | 12 | 2048 | 1b (Pro-MB on) | 960 | 16 | mean −959.52 smp, min −960, max −959, 0/31 within ±1 | Tempo-sync fault confirmed: −X. [Log](runs/TP-01-2026-12-16.md) |
 | 2026-12-16 | 12 | 2048 | 1x align check (ShaperBox off, `--kind click`) | 960 | 16 | mean +0.00, 32/32 within ±1 | Export aligned to grid. [Log](runs/TP-01-2026-12-16.md) |
 | 2026-12-16 | 12 | 2048 | 1a2 (Pro-MB deleted) | 0 | 16 | mean +0.48 smp, min 0, max +1, 31/31 within ±1 | True baseline on the grid; 1b − 1a2 = −960.0 = −X. [Log](runs/TP-01-2026-12-16.md) |
+| 2026-12-16 | 12 Suite | 2048 | 1c (linear phase) | 4032 | 16 | mean −4031.52 smp, min −4032, max −4031, 0/31 within ±1 | −X exactly after baseline. [Log](runs/TP-01-2026-12-16.md) |

@@ -75,6 +75,7 @@ python -I tools/measure_offsets.py results/TP-02/tempo-sync_lookahead-on.wav --b
 ```
 
 - `--kind duck` finds where a steady signal steps down; `--kind click` finds single-sample spikes.
+- Only events within `--window-ms` (default 40 ms) of a beat are counted. If the expected offset is larger (e.g. linear-phase Pro-MB at 84 ms), raise it, e.g. `--window-ms 150`. Keep it under half a beat (242 ms at 124 BPM).
 - The offset is the event's sample minus the grid sample. **Negative = early** (the fault this project fixes); positive = late.
 - The summary line gives mean, min, max and how many beats were within ±1 sample. Beat 1.1 often shows "-" because a duck in the first 64 samples cannot be measured.
 - Offsets alternate by one sample (e.g. −959/−960) because a beat is a fractional number of samples (23225.806 at 124 BPM, 48 kHz) and both the grid and the plugin round it. Read the mean.
