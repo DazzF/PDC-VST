@@ -17,6 +17,8 @@ It does not align signals *inside* a device chain. Two gaps follow:
 
 The tempo-sync gap has been raised on the Ableton forum for years and is reported as still present in Live 12 ([Ableton forum: Sync Latency Compensation DISASTER](https://forum.ableton.com/viewtopic.php?p=1824597)). Cableguys attributes the resulting ShaperBox timing faults to host delay compensation rather than to the plugin ([Cableguys support](https://www.cableguys.com/support/audio-automation-midi-and-timing)). The sidechain behaviour is an observation from this project and still needs a controlled test.
 
+> **Update 2026-12-16 (TP-01):** controlled tests confirm the tempo-sync fault exactly: ShaperBox ducks early by the full latency ahead of it (−960 samples for Pro-MB at 20 ms lookahead, −4032 in linear phase). The audio sidechain fault did **not** reproduce: with the kick on Live's sidechain (Post FX), Live delayed the sidechain to match Pro-MB's latency and the duck timing was the same with or without Pro-MB. See the [TP-01 run log](test-plans/runs/TP-01-2026-12-16.md).
+
 ## Problem detail
 
 The reference case is a bass track in a jackin' house project, ducked against the kick. The chain is audio → Pro-MB (lookahead on, reporting *X* ms) → ShaperBox 3 (volume shaping). The duck lands audibly early in both trigger modes.
