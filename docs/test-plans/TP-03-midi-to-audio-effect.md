@@ -42,4 +42,4 @@ If PDC Host is not offered, record what *is* offered. JUCE plugins declare MIDI 
 
 | Date | Live | Buffer | Step | X (smp) | Summary line | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| 2026-12-16 | 12.4.17 | 128 | Part 1 routing | – | PDC Host offered under MIDI To as "1-PDC Host" | Pass. [Log](runs/TP-03-2026-12-16.md) |

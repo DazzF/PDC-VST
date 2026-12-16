@@ -75,3 +75,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - Built PDC Host in Release (no warnings); unit tests 30/136 pass. The system VST3 folder needs elevation, so the user installs it from an admin PowerShell. [Run log](test-plans/runs/TP-03-2026-12-16.md).
 - Note: the TP-03 plan's "expected offset ≈ 0" must be read relative to ShaperBox's own MIDI response, −94.5 samples (TP-01 3a).
 - PDC Host installed for Live by pointing the VST3 Custom Folder at the Release build output (the system VST3 folder needs admin). Recorded in method.md.
+- **TP-03 Part 1 pass:** PDC Host (browser: Plug-Ins › PDC-VST) is offered under MIDI To as "1-PDC Host". Live also shows a Sidechain section on it.
