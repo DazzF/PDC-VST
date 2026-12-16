@@ -5,7 +5,7 @@ Hands-on tests in Live 12 with real plugins. All use the same [measurement metho
 | Plan | Answers | Needs PDC Host |
 | --- | --- | --- |
 | [TP-01](TP-01-reproduce-offset-in-live.md) Reproduce the offset without the host | Confirms the problem statement (tempo sync, audio sidechain, MIDI trigger). **Complete:** only tempo sync fails | No |
-| [TP-02](TP-02-live-sidechain-alignment.md) Live aligns a sidechain with the first device | Open question 1 | No |
+| [TP-02](TP-02-live-sidechain-alignment.md) Live aligns a sidechain with the first device | Open question 1. **Complete, pass:** latency on sender, receiver, tap point or elsewhere never moved it | No |
 | [TP-03](TP-03-midi-to-audio-effect.md) MIDI To an audio-effect VST3; ShaperBox MIDI trigger when hosted | Open question 4 | Yes |
 | [TP-04](TP-04-shifted-song-position.md) Shifted and negative song position | Open question 3 | Yes |
 | [TP-05](TP-05-song-position-across-tracks.md) Song position across tracks with different compensation | Open question 6 | No |
