@@ -64,3 +64,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-02 run D:** Pro-MB after ShaperBox on Bass: −96, unchanged. Latency after the receiver does not move the sidechain.
 - **TP-02 run A (baseline):** −96, so D − A = 0.
 - **TP-02 run B:** Pro-MB (960) on the Kick track, Post FX tap: −96, B − A = 0. Live compensates latency on the sending track.
+- **TP-02 run E:** Pre FX tap with Pro-MB on Kick: −96, E − A = 0. Live compensates Pre FX taps too.
