@@ -33,4 +33,4 @@ The alternative is a hand-written series loop with our own delay lines for audio
 - A rebuild creates new, zeroed delay lines, so the sidechain is briefly silent after a latency change. This is accepted for v1, alongside Live's own re-compensation dropout, and will be measured.
 - The graph splits blocks larger than its prepared size, and then only the first chunk gets a valid playhead. The host prepares the graph with the host's maximum block size to avoid this.
 - A bypassed slot must keep delaying by its latency (JUCE's `processBlockBypassed` on a hosted plugin may not). The slot handles bypass itself: it skips the hosted plugin and runs main audio through its own delay line, exactly the hosted latency long. The chain's offsets and reported latency do not change, so bypassing never makes Live re-compensate.
-- We depend on JUCE's private graph behaviour staying the same. A unit test (`GraphSidechainTests`) pins it so a JUCE upgrade that changes it fails loudly.
+- We depend on JUCE's private graph behaviour staying the same. The `Chain timing` tests in `tests/ChainTimingTests.cpp` pin it so a JUCE upgrade that changes it fails loudly.
