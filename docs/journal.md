@@ -57,3 +57,7 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **Run 3b-128:** MIDI trigger at buffer 128 again **−94.5**, same as at 2048.
 - **TP-01 complete.** Tempo sync: −X exactly, independent of buffer size. Audio sidechain and MIDI triggers: no error, Live delays both to the receiving device. Open question 1 ticked in the problem statement (Live aligns a sidechain with any device on the track). [Conclusion](test-plans/runs/TP-01-2026-12-16.md#tp-01-conclusion).
 - **Next:** TP-02 runs B and E (latency on the sending track, Pre FX tap); then TP-03, TP-04 and TP-06 with a Release build of PDC Host.
+
+### TP-02 session 1 (in progress)
+
+- Started straight after TP-01 in the same Live set, at buffer 128. Run order D, A, B, E, C to minimise changes. [Run log](test-plans/runs/TP-02-2026-12-16.md).
