@@ -81,3 +81,7 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 ## 2026-12-17
 
 - **TP-03 Part 2 run 2 confirmed** by screenshot: Pro-MB first (960), ShaperBox second with MIDI delay 960 and song position −960, total 1265. Duck −94.52, identical to ShaperBox alone. **TP-03 complete, pass**: PDC Host delays MIDI exactly. First live confirmation that the host's per-slot correction works in Live.
+
+### TP-04 session 1 (in progress)
+
+- Testing the tempo-sync fix: ShaperBox in Sync inside PDC Host behind Pro-MB. Target +0.48 (plain-track no-latency baseline); uncorrected −959.52. [Run log](test-plans/runs/TP-04-2026-12-17.md).

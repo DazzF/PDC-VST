@@ -21,3 +21,4 @@ Exports go in `results/` (ignored by git). Each session gets a run log in [runs/
 | 2026-12-16 #1 | TP-01 | [runs/TP-01-2026-12-16.md](runs/TP-01-2026-12-16.md) |
 | 2026-12-16 #1 | TP-02 | [runs/TP-02-2026-12-16.md](runs/TP-02-2026-12-16.md) |
 | 2026-12-16 #1 | TP-03 | [runs/TP-03-2026-12-16.md](runs/TP-03-2026-12-16.md) |
+| 2026-12-17 #1 | TP-04 | [runs/TP-04-2026-12-17.md](runs/TP-04-2026-12-17.md) |
