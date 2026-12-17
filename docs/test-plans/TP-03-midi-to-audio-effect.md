@@ -1,5 +1,7 @@
 # TP-03: MIDI from another track reaches an audio-effect VST3, and ShaperBox 3 accepts MIDI triggers when hosted
 
+> **Complete, pass.** PDC Host is a MIDI To destination and delays MIDI exactly. [Conclusion](runs/TP-03-2026-12-16.md#tp-03-conclusion).
+
 Answers open question 4. Goal 3 (MIDI triggers) depends on Live listing PDC Host under MIDI To, and on ShaperBox 3 taking its MIDI trigger from the host.
 
 Method: [method.md](method.md). Needs: PDC Host build, ShaperBox 3, Pro-MB.
@@ -44,3 +46,6 @@ If PDC Host is not offered, record what *is* offered. JUCE plugins declare MIDI 
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-16 | 12.4.17 | 128 | Part 1 routing | – | PDC Host offered under MIDI To as "1-PDC Host" | Pass. [Log](runs/TP-03-2026-12-16.md) |
 | 2026-12-16 | 12.4.17 | 128 | Part 2 step 2 (ShaperBox alone in host, MIDI) | 0 | mean −94.52 smp, min −95, max −94 | Identical to the plain-track baseline (TP-01 3a). Pass. [Log](runs/TP-03-2026-12-16.md) |
+| 2026-12-16 | 12.4.17 | 128 | Part 2 step 4 (Pro-MB then ShaperBox in host, MIDI) | 960 | mean −94.52 smp, min −95, max −94 | Same as step 2; host MIDI delay 960 confirmed on screen; total 1265. Pass. [Log](runs/TP-03-2026-12-16.md) |
+
+**Status: complete (2026-12-16). Pass.** [Conclusion](runs/TP-03-2026-12-16.md#tp-03-conclusion).

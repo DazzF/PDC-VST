@@ -70,10 +70,14 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **Next:** build a Release of PDC Host and run TP-03, TP-04, TP-06 (TP-05 before v2).
 - **Saved the Live set** to `tests/Ableton Test Project/` and committed it. Its `Creator` attribute gives the exact Live version: **12.4.17**, now recorded in the TP-01 and TP-02 logs. Samples are referenced relatively from `signals/` (regenerated, gitignored).
 
-### TP-03 session 1 (in progress)
+### TP-03 session 1 (complete)
 
 - Built PDC Host in Release (no warnings); unit tests 30/136 pass. The system VST3 folder needs elevation, so the user installs it from an admin PowerShell. [Run log](test-plans/runs/TP-03-2026-12-16.md).
 - Note: the TP-03 plan's "expected offset ≈ 0" must be read relative to ShaperBox's own MIDI response, −94.5 samples (TP-01 3a).
 - PDC Host installed for Live by pointing the VST3 Custom Folder at the Release build output (the system VST3 folder needs admin). Recorded in method.md.
 - **TP-03 Part 1 pass:** PDC Host (browser: Plug-Ins › PDC-VST) is offered under MIDI To as "1-PDC Host". Live also shows a Sidechain section on it.
 - **TP-03 Part 2 run 1:** ShaperBox alone inside PDC Host, MIDI trigger: −94.52, identical to the plain-track baseline. MIDI reaches the hosted plugin with no added offset. Host reports 305 samples to Live.
+
+## 2026-12-17
+
+- **TP-03 Part 2 run 2 confirmed** by screenshot: Pro-MB first (960), ShaperBox second with MIDI delay 960 and song position −960, total 1265. Duck −94.52, identical to ShaperBox alone. **TP-03 complete, pass**: PDC Host delays MIDI exactly. First live confirmation that the host's per-slot correction works in Live.
