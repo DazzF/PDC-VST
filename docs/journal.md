@@ -96,3 +96,7 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-04 run D:** loop 1.1.1–3.1.1, last of ≥3 passes. Corrected duck +0.50, all within ±1; beat 1.1 straight after the wrap is in place (silent +1 to +2908 like every beat). Wrapped song position handled. Pass.
 - **TP-04 run E:** 1-bar cycle: +0.57, 7/7, same downbeat offsets as run A; bar 1 correct. Pass.
 - **TP-04 complete, pass.** The tempo-sync fault is fixed through PDC Host in every case tested (export, real time, mid-bar start, loop, 1-bar cycle). Open question 3 ticked.
+
+### TP-06 session 1 (in progress)
+
+- Checks 2, 4 and 6 already pass from TP-03/TP-04; check 10 partly. Remaining order: 3, 5, 8, 9, 7, 10, 12, 1, 11. [Run log](test-plans/runs/TP-06-2026-12-18.md).
