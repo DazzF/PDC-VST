@@ -29,7 +29,7 @@ cmake --build build --config Debug
 .\build\tests\PdcTests_artefacts\Debug\PdcTests.exe
 ```
 
-The VST3 is written to `build/PdcHost_artefacts/<config>/VST3/PDC Host.vst3`. Copy it to `C:\Program Files\Common Files\VST3` to load it in Live.
+The VST3 is written to `build/PdcHost_artefacts/<config>/VST3/PDC.vst3`. Copy it to `C:\Program Files\Common Files\VST3`, or point Live's VST3 Plug-In Custom Folder at that build folder. Live lists it as **PDC** by **OTG** (Plug-Ins › OTG). It was called "PDC Host" by "PDC-VST" until 2026-12-18; the VST3 class ID did not change, so sets saved with the old name still load it. The docs still call it PDC Host.
 
 ## Status
 

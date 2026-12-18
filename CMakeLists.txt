@@ -34,11 +34,12 @@ target_sources(pdc_core INTERFACE
 target_include_directories(pdc_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 juce_add_plugin(PdcHost
-    COMPANY_NAME             "PDC-VST"
+    COMPANY_NAME             "OTG"
+    # Keep these two codes: they form the VST3 class ID that saved Live sets refer to.
     PLUGIN_MANUFACTURER_CODE Pdcv
     PLUGIN_CODE              Pdch
     FORMATS                  VST3
-    PRODUCT_NAME             "PDC Host"
+    PRODUCT_NAME             "PDC"
     IS_SYNTH                 FALSE
     NEEDS_MIDI_INPUT         TRUE
     NEEDS_MIDI_OUTPUT        FALSE
