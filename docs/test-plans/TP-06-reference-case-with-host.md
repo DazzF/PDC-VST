@@ -32,4 +32,5 @@ Method: [method.md](method.md). Needs: PDC Host build (see TP-03 for install), P
 
 | Date | Live | Buffer | Check | Values / summary line | Pass? | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| 2026-12-18 | 12.4.17 | 128 | 4 Tempo-sync aligned | mean +0.48 smp, min +0, max +1, 31/31 within ±1 (TP-04 run A) | **Pass** | Uncorrected was −959.52. [Log](runs/TP-04-2026-12-17.md) |
+| 2026-12-18 | 12.4.17 | 128 | 10 Saves and recalls state (partial) | Save, close, reopen: Pro-MB → ShaperBox, Sync mode, total 976 restored | Pass (bypass not yet tested) | [Log](runs/TP-04-2026-12-17.md) |
