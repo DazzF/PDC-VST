@@ -85,3 +85,7 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 ### TP-04 session 1 (in progress)
 
 - Testing the tempo-sync fix: ShaperBox in Sync inside PDC Host behind Pro-MB. Target +0.48 (plain-track no-latency baseline); uncorrected −959.52. [Run log](test-plans/runs/TP-04-2026-12-17.md).
+
+## 2026-12-18
+
+- Machine rebooted mid TP-04; PDC Host came back empty. The set had not been saved since TP-02 (the `.als` contains no PDC Host), so Live's crash recovery restored the host as inserted. Not a state-save failure. **Follow-up idea:** have the host tell Live its state changed when the chain changes, so the set shows as modified. Re-setting up the chain, saving, and reopening as a quick state-recall check before run A.
