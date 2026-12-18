@@ -333,6 +333,62 @@ public:
             expect (stubAt (chain, 1).sidechainImpulses == std::vector<int64_t> { 1100 });
         }
 
+        beginTest ("chain edits and hosted plugin changes are reported as state changes");
+        {
+            Chain chain;
+            int changes = 0;
+            chain.onStateChanged = [&] { ++changes; };
+
+            chain.addSlot (std::make_unique<StubPlugin> (100));
+            chain.addSlot (std::make_unique<StubPlugin> (0));
+            expectEquals (changes, 2, "adding slots");
+
+            chain.setSlotBypassed (0, true);
+            expectEquals (changes, 3, "bypass");
+            chain.setSlotBypassed (0, true);
+            expectEquals (changes, 3, "bypassing an already bypassed slot is not a change");
+            chain.setSlotBypassed (0, false);
+            expectEquals (changes, 4, "un-bypass");
+
+            chain.moveSlot (0, 1);
+            expectEquals (changes, 5, "reorder");
+
+            // A preset load or other non-parameter change in a hosted plugin arrives asynchronously.
+            stubAt (chain, 0).updateHostDisplay (juce::AudioProcessorListener::ChangeDetails{}.withNonParameterStateChanged (true));
+            chain.handlePendingUpdates();
+            expectEquals (changes, 6, "hosted non-parameter change");
+
+            // A parameter changed in a hosted plugin's editor.
+            auto* param = new juce::AudioParameterFloat (juce::ParameterID { "p", 1 }, "P", 0.0f, 1.0f, 0.0f);
+            stubAt (chain, 1).addParameter (param);
+            param->setValueNotifyingHost (0.5f);
+            chain.handlePendingUpdates();
+            expectEquals (changes, 7, "hosted parameter change");
+
+            // Several changes before the message thread runs are reported once.
+            param->setValueNotifyingHost (0.6f);
+            param->setValueNotifyingHost (0.7f);
+            chain.handlePendingUpdates();
+            expectEquals (changes, 8, "coalesced");
+
+            // A latency change alone is not a settings change.
+            stubAt (chain, 0).setLatency (300);
+            chain.handlePendingUpdates();
+            expectEquals (changes, 8, "latency only");
+            expectEquals (chain.getSlot (1)->getInputOffsetSamples(), 300, "but the chain still rebuilds");
+
+            chain.discardPendingStateChange();
+            param->setValueNotifyingHost (0.8f);
+            chain.discardPendingStateChange();
+            chain.handlePendingUpdates();
+            expectEquals (changes, 8, "a discarded pending change is not reported");
+
+            chain.removeSlot (0);
+            expectEquals (changes, 9, "remove");
+            chain.clear();
+            expectEquals (changes, 10, "clear");
+        }
+
         beginTest ("moving the first slot to the end");
         {
             Chain chain;

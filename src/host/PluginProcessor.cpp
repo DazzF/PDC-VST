@@ -14,6 +14,15 @@ HostProcessor::HostProcessor()
     juce::addDefaultFormatsToManager (formatManager);
 
     chain.onLatencyChanged = [this] { setLatencySamples (chain.getTotalLatencySamples()); };
+
+    // Tell the DAW our saved state changed, so it marks the project modified (VST3 setDirty).
+    chain.onStateChanged = [this]
+    {
+        if (restoring || juce::Time::getMillisecondCounter() < quietUntilMs)
+            return;
+
+        updateHostDisplay (ChangeDetails{}.withNonParameterStateChanged (true));
+    };
 }
 
 HostProcessor::~HostProcessor()
@@ -63,6 +72,8 @@ void HostProcessor::restoreState (const juce::XmlElement& xml)
     const auto sampleRate = getSampleRate() > 0.0 ? getSampleRate() : 44100.0;
     const auto maxBlock   = getBlockSize() > 0 ? getBlockSize() : 512;
 
+    restoring = true;
+
     const auto result = ChainState::restore (chain, xml,
         [&] (const juce::PluginDescription& description, juce::String& error) -> std::unique_ptr<juce::AudioProcessor>
         {
@@ -71,6 +82,11 @@ void HostProcessor::restoreState (const juce::XmlElement& xml)
 
     missingPlugins = result.missing;
     setLatencySamples (chain.getTotalLatencySamples());
+
+    chain.handlePendingUpdates();
+    chain.discardPendingStateChange();
+    restoring = false;
+    quietUntilMs = juce::Time::getMillisecondCounter() + quietAfterRestoreMs;
 }
 
 juce::Result HostProcessor::loadPlugin (const juce::File& file)

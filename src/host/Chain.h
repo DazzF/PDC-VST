@@ -4,6 +4,7 @@
 
 #include "host/SlotProcessor.h"
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <vector>
@@ -75,16 +76,29 @@ public:
     /** Called on the message thread after a rebuild that changed the total latency. */
     std::function<void()> onLatencyChanged;
 
+    /** Called on the message thread when what the chain would save has changed: a slot was added,
+        removed, moved or bypassed, or a hosted plugin's settings changed. Lets the host DAW mark
+        its project as modified. Hosted-plugin changes arrive asynchronously. */
+    std::function<void()> onStateChanged;
+
+    /** Runs any pending asynchronous rebuild or state-change notification now. Message thread. */
+    void handlePendingUpdates()                      { handleUpdateNowIfNeeded(); }
+
+    /** Drops a pending hosted-plugin state-change notification (used after restoring a saved chain). */
+    void discardPendingStateChange() noexcept        { pendingStateChange.store (false); }
+
 private:
     void audioProcessorParameterChanged (juce::AudioProcessor*, int, float) override {}
     void audioProcessorChanged (juce::AudioProcessor*, const ChangeDetails&) override;
     void handleAsyncUpdate() override;
+    void notifyStateChanged();
 
     juce::AudioProcessorGraph graph;
     juce::AudioProcessorGraph::Node::Ptr audioIn, audioOut, midiIn;
     std::vector<juce::AudioProcessorGraph::Node::Ptr> slots;
     int lastReportedLatency = 0;
     int changeCount = 0;
+    std::atomic<bool> pendingRebuild { false }, pendingStateChange { false };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Chain)
 };

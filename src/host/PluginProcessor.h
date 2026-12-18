@@ -69,6 +69,12 @@ private:
     juce::CriticalSection pendingLock;
     std::unique_ptr<juce::XmlElement> pendingState;
 
+    // While restoring, and for a short time after (plugins finish loading asynchronously), chain
+    // changes are not reported to the DAW, so opening a project does not mark it modified.
+    bool restoring = false;
+    juce::uint32 quietUntilMs = 0;
+    static constexpr juce::uint32 quietAfterRestoreMs = 2000;
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HostProcessor)
 };
 

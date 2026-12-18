@@ -197,6 +197,12 @@ void SlotProcessor::processBlock (juce::AudioBuffer<double>& buffer, juce::MidiB
     processHosted (buffer, midi);
 }
 
+void SlotProcessor::audioProcessorParameterChanged (juce::AudioProcessor*, int, float)
+{
+    // A knob turned in the hosted plugin's editor: its saved state is now different.
+    reportStateChanged();
+}
+
 void SlotProcessor::audioProcessorChanged (juce::AudioProcessor*, const juce::AudioProcessorListener::ChangeDetails& details)
 {
     // Forward the hosted plugin's new latency; Chain listens to slots and rebuilds.
@@ -205,6 +211,15 @@ void SlotProcessor::audioProcessorChanged (juce::AudioProcessor*, const juce::Au
         resizeBypassDelay (hosted->getLatencySamples());
         setLatencySamples (hosted->getLatencySamples());
     }
+
+    // A preset load or other change that is not a parameter (VST3 setDirty / restartComponent).
+    if (details.nonParameterStateChanged || details.programChanged)
+        reportStateChanged();
+}
+
+void SlotProcessor::reportStateChanged()
+{
+    updateHostDisplay (juce::AudioProcessorListener::ChangeDetails{}.withNonParameterStateChanged (true));
 }
 
 } // namespace pdc

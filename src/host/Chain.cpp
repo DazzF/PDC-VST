@@ -59,6 +59,7 @@ int Chain::addSlot (std::unique_ptr<juce::AudioProcessor> plugin, int index)
     slots.insert (slots.begin() + index, node);
     ++changeCount;
     rebuild();
+    notifyStateChanged();
     return index;
 }
 
@@ -76,6 +77,7 @@ void Chain::removeSlot (int index)
     graph.removeNode (node->nodeID, UpdateKind::none);
     ++changeCount;
     rebuild();
+    notifyStateChanged();
 }
 
 void Chain::clear()
@@ -95,6 +97,7 @@ void Chain::clear()
     slots.clear();
     ++changeCount;
     rebuild();
+    notifyStateChanged();
 }
 
 void Chain::moveSlot (int fromIndex, int toIndex)
@@ -107,12 +110,19 @@ void Chain::moveSlot (int fromIndex, int toIndex)
     slots.insert (slots.begin() + toIndex, node);
     ++changeCount;
     rebuild();
+    notifyStateChanged();
 }
 
 void Chain::setSlotBypassed (int index, bool shouldBypass)
 {
     if (auto* slot = getSlot (index))
+    {
+        if (slot->isBypassed() == shouldBypass)
+            return;
+
         slot->setBypassed (shouldBypass);
+        notifyStateChanged();
+    }
 }
 
 SlotProcessor* Chain::getSlot (int index) const
@@ -175,14 +185,30 @@ void Chain::rebuild()
 
 void Chain::audioProcessorChanged (juce::AudioProcessor*, const ChangeDetails& details)
 {
-    // May arrive on any thread; rebuild on the message thread.
+    // May arrive on any thread; act on the message thread.
     if (details.latencyChanged)
+        pendingRebuild.store (true);
+
+    if (details.nonParameterStateChanged)
+        pendingStateChange.store (true);
+
+    if (details.latencyChanged || details.nonParameterStateChanged)
         triggerAsyncUpdate();
 }
 
 void Chain::handleAsyncUpdate()
 {
-    rebuild();
+    if (pendingRebuild.exchange (false))
+        rebuild();
+
+    if (pendingStateChange.exchange (false))
+        notifyStateChanged();
+}
+
+void Chain::notifyStateChanged()
+{
+    if (onStateChanged != nullptr)
+        onStateChanged();
 }
 
 } // namespace pdc

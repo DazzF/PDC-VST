@@ -70,8 +70,11 @@ private:
     template <typename FloatType>
     void processHosted (juce::AudioBuffer<FloatType>&, juce::MidiBuffer&);
 
-    void audioProcessorParameterChanged (juce::AudioProcessor*, int, float) override {}
+    void audioProcessorParameterChanged (juce::AudioProcessor*, int, float) override;
     void audioProcessorChanged (juce::AudioProcessor*, const juce::AudioProcessorListener::ChangeDetails&) override;
+
+    /** Tells this slot's listeners (Chain) that the hosted plugin's settings changed. */
+    void reportStateChanged();
 
     void configureHostedLayout();
     void resizeBypassDelay (int lengthInSamples);
