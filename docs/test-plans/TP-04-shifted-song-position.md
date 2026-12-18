@@ -32,3 +32,4 @@ All measured beats within ±1 sample in runs A–E. If beat 1.1 fails in A or C 
 | Date | Live | Buffer | Run | X (smp) | Marker offset | Summary line | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 | 12.4.17 | 128 | A (export from 1.1.1) | 960 | – (export) | mean +0.48 smp, min +0, max +1, 31/31 within ±1 | Same as no-latency baseline; beat 1.1 also correct (duck length 2907 vs 2906). [Log](runs/TP-04-2026-12-17.md) |
+| 2026-12-18 | 12.4.17 | 128 | B (real time from 1.1.1, resampled) | 960 | −1.00 (kick clicks, 31/31) | duck beats 1.2–8.4 mean −0.52, min −1, max 0 | Corrected +0.48, same as A. Pass. [Log](runs/TP-04-2026-12-17.md) |
