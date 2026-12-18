@@ -106,3 +106,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-06 check 9 pass:** reordered to ShaperBox → Pro-MB; offsets became 0 and 16, latency stayed 976, duck +0.48.
 - **TP-06 check 7 pass:** Pro-MB latency changed during playback (960 → 4032 → 0); the host's rows and Live's latency followed, the duck stayed at +0.48 each time, and no dropouts were heard.
 - **TP-06 check 10 pass:** after quitting and reopening, PDC Host restored order, bypass, latency and both plugins' settings; timing identical (−96). A no-duck export on the way was caused by the ShaperBox Input Filter I had chosen as a recall marker (it affects the audio trigger), not by the host; the high cut at 8.69 kHz also delayed detection by 2 samples.
+- **TP-06 check 12 pass:** at buffer 2048 the three modes match buffer 128 exactly (sync +0.48, audio −96, MIDI −94.52).
