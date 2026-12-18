@@ -103,3 +103,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-06 check 3 pass:** Live shows 976 samples for PDC Host, equal to the host's total (960 + 16).
 - **TP-06 check 5 pass:** audio sidechain (Kick) through PDC Host into ShaperBox behind Pro-MB: −96, same as no latency ahead. External sidechain confirmed on in the gear panel.
 - **TP-06 check 8 pass:** bypassing Pro-MB in PDC Host keeps the duck at +0.48 and the latency at 976; no dropout when toggling during playback.
+- **TP-06 check 9 pass:** reordered to ShaperBox → Pro-MB; offsets became 0 and 16, latency stayed 976, duck +0.48.
