@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "host/Chain.h"
+#include "host/PluginCatalog.h"
 
 namespace pdc
 {
@@ -22,8 +23,11 @@ public:
     Chain& getChain() noexcept                                { return chain; }
     juce::AudioPluginFormatManager& getFormatManager() noexcept { return formatManager; }
 
-    /** Loads the first plugin found in a VST3 file at the end of the chain. Message thread. */
-    juce::Result loadPlugin (const juce::File& file);
+    /** Loads a plugin at the end of the chain. Message thread. */
+    juce::Result loadPlugin (const juce::PluginDescription&);
+
+    /** The scanned plugins, shared by every PDC instance in this process. */
+    PluginCatalog& getCatalog() noexcept                      { return *catalog; }
 
     /** Names of plugins that could not be loaded when the state was last restored. */
     const juce::StringArray& getMissingPlugins() const noexcept { return missingPlugins; }
@@ -63,6 +67,7 @@ private:
 
     Chain chain;
     juce::AudioPluginFormatManager formatManager;
+    juce::SharedResourcePointer<PluginCatalog> catalog;
     juce::AudioBuffer<float> graphBuffer; // main + sidechain, so the graph always sees four inputs
     juce::StringArray missingPlugins;
 

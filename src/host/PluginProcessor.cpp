@@ -89,24 +89,15 @@ void HostProcessor::restoreState (const juce::XmlElement& xml)
     quietUntilMs = juce::Time::getMillisecondCounter() + quietAfterRestoreMs;
 }
 
-juce::Result HostProcessor::loadPlugin (const juce::File& file)
+juce::Result HostProcessor::loadPlugin (const juce::PluginDescription& description)
 {
-    juce::OwnedArray<juce::PluginDescription> types;
-
-    for (auto* format : formatManager.getFormats())
-        if (format->fileMightContainThisPluginType (file.getFullPathName()))
-            format->findAllTypesForFile (types, file.getFullPathName());
-
-    if (types.isEmpty())
-        return juce::Result::fail ("No plugin found in " + file.getFileName());
-
     juce::String error;
-    auto instance = formatManager.createPluginInstance (*types.getFirst(),
+    auto instance = formatManager.createPluginInstance (description,
                                                         getSampleRate() > 0.0 ? getSampleRate() : 44100.0,
                                                         getBlockSize() > 0 ? getBlockSize() : 512,
                                                         error);
     if (instance == nullptr)
-        return juce::Result::fail (error);
+        return juce::Result::fail (error.isNotEmpty() ? error : description.name + " could not be created");
 
     // The graph swaps in the new render sequence without blocking the audio thread.
     chain.addSlot (std::move (instance));

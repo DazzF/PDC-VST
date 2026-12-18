@@ -1,5 +1,6 @@
 #include "host/PluginEditor.h"
 #include "host/MissingPlugin.h"
+#include "host/PluginPicker.h"
 #include "host/PluginProcessor.h"
 
 namespace pdc
@@ -147,25 +148,44 @@ private:
 
 //==============================================================================
 HostEditor::HostEditor (HostProcessor& p)
-    : AudioProcessorEditor (p), processor (p)
+    : AudioProcessorEditor (p), processor (p), settingsPage (p.getCatalog())
 {
     addAndMakeVisible (loadButton);
     addAndMakeVisible (totalLabel);
     addAndMakeVisible (missingLabel);
     missingLabel.setColour (juce::Label::textColourId, juce::Colours::orange);
-    loadButton.onClick = [this] { chooseAndLoadPlugin(); };
+    loadButton.onClick = [this] { showPluginPicker(); };
+
+    auto makeGear = [] (juce::Colour colour)
+    {
+        auto d = std::make_unique<juce::DrawablePath>();
+        d->setPath (style::makeGearPath());
+        d->setFill (colour);
+        return d;
+    };
+    const auto normal = makeGear (style::text), over = makeGear (style::accent);
+    settingsButton.setImages (normal.get(), over.get(), over.get());
+    settingsButton.setTooltip ("Settings");
+    settingsButton.onClick = [this] { showSettings (true); };
+    addAndMakeVisible (settingsButton);
+
+    settingsPage.onDone = [this] { showSettings (false); };
+    addChildComponent (settingsPage);
 
     // Hosted editors must close before their plugins are deleted (state restore, slot removal).
     processor.getChain().onBeforeSlotsRemoved = [this] { windows.clear(); };
 
     setResizable (true, true);
-    setSize (820, 320);
+    setSize (820, 420);
     refreshSlots();
     startTimerHz (5);
 }
 
 HostEditor::~HostEditor()
 {
+    if (pickerBox != nullptr)
+        pickerBox->dismiss();
+
     processor.getChain().onBeforeSlotsRemoved = nullptr;
     windows.clear();
 }
@@ -177,8 +197,12 @@ void HostEditor::paint (juce::Graphics& g)
 
 void HostEditor::resized()
 {
+    settingsPage.setBounds (getLocalBounds());
+
     auto r = getLocalBounds().reduced (8);
     auto top = r.removeFromTop (28);
+    settingsButton.setBounds (top.removeFromRight (28).reduced (3));
+    top.removeFromRight (8);
     loadButton.setBounds (top.removeFromLeft (140));
     top.removeFromLeft (8);
     totalLabel.setBounds (top);
@@ -247,28 +271,52 @@ void HostEditor::postRefresh()
     });
 }
 
-void HostEditor::chooseAndLoadPlugin()
+void HostEditor::showPluginPicker()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Load a VST3 plugin", juce::File(), "*.vst3");
+    if (pickerBox != nullptr)
+        return;
 
-    chooser->launchAsync (juce::FileBrowserComponent::openMode
-                              | juce::FileBrowserComponent::canSelectFiles
-                              | juce::FileBrowserComponent::canSelectDirectories,
-                          [this] (const juce::FileChooser& fc)
-                          {
-                              const auto file = fc.getResult();
+    auto& catalog = processor.getCatalog();
+    auto picker = std::make_unique<PluginPicker> (catalog.getPlugins(), catalog.getStatus().scanning);
+    picker->setSize (380, juce::jlimit (160, 420, getHeight() - 50));
 
-                              if (file == juce::File())
-                                  return;
+    auto close = [this]
+    {
+        if (pickerBox != nullptr)
+            pickerBox->dismiss();
+    };
 
-                              const auto result = processor.loadPlugin (file);
+    picker->onClose = close;
+    picker->onOpenSettings = [this, close] { close(); showSettings (true); };
+    picker->onChoose = [this, close] (const juce::PluginDescription& description)
+    {
+        close();
 
-                              if (result.failed())
-                                  juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon,
-                                                                          "Could not load plugin",
-                                                                          result.getErrorMessage());
-                              refreshSlots();
-                          });
+        // Load after the picker has gone, so a slow plugin does not hold the menu open.
+        juce::MessageManager::callAsync ([safeThis = juce::Component::SafePointer<HostEditor> (this), description]
+        {
+            if (safeThis == nullptr)
+                return;
+
+            const auto result = safeThis->processor.loadPlugin (description);
+
+            if (result.failed())
+                juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon,
+                                                        "Could not load plugin",
+                                                        result.getErrorMessage());
+            safeThis->refreshSlots();
+        });
+    };
+
+    pickerBox = &juce::CallOutBox::launchAsynchronously (std::move (picker), loadButton.getBounds(), this);
+}
+
+void HostEditor::showSettings (bool shouldShow)
+{
+    settingsPage.setVisible (shouldShow);
+
+    if (shouldShow)
+        settingsPage.toFront (false);
 }
 
 void HostEditor::openHostedEditor (int slotIndex)

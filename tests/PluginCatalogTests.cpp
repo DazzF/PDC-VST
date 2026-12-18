@@ -1,0 +1,104 @@
+#include <juce_audio_processors/juce_audio_processors.h>
+
+#include "host/PluginCatalog.h"
+
+namespace pdc
+{
+
+namespace
+{
+
+juce::PluginDescription makePlugin (const juce::String& name, const juce::String& vendor)
+{
+    juce::PluginDescription d;
+    d.name = name;
+    d.manufacturerName = vendor;
+    d.pluginFormatName = "VST3";
+    d.fileOrIdentifier = "C:/VST3/" + name + ".vst3";
+    d.uniqueId = name.hashCode();
+    return d;
+}
+
+class PluginCatalogTests final : public juce::UnitTest
+{
+public:
+    PluginCatalogTests() : juce::UnitTest ("Plugin catalog", "PDC") {}
+
+    void runTest() override
+    {
+        const juce::Array<juce::PluginDescription> all {
+            makePlugin ("Pro-MB", "FabFilter"), makePlugin ("Pro-Q 4", "FabFilter"),
+            makePlugin ("ShaperBox 3", "Cableguys"), makePlugin ("Mystery", "") };
+
+        beginTest ("search matches every word in name or vendor, any case");
+        {
+            expect (PluginCatalog::matches (all[0], "pro-mb"));
+            expect (PluginCatalog::matches (all[0], "fab mb"));
+            expect (PluginCatalog::matches (all[0], "  "));
+            expect (! PluginCatalog::matches (all[0], "fab q"));
+            expectEquals (PluginCatalog::filter (all, "pro").size(), 2);
+            expectEquals (PluginCatalog::filter (all, "cable").size(), 1);
+            expectEquals (PluginCatalog::filter (all, "unknown").size(), 1, "a plugin without a vendor is listed as Unknown");
+        }
+
+        beginTest ("plugins are sorted by vendor then name, and vendors listed once");
+        {
+            const auto folder = juce::File::createTempFile ("pdc-catalog");
+            PluginCatalog catalog (folder);
+            catalog.setPlugins ({ all[1], all[3], all[2], all[0] }, 0, {});
+            const auto sorted = catalog.getPlugins();
+            expectEquals (sorted[0].name, juce::String ("ShaperBox 3"));
+            expectEquals (sorted[1].name, juce::String ("Pro-MB"));
+            expectEquals (sorted[2].name, juce::String ("Pro-Q 4"));
+            expectEquals (sorted[3].name, juce::String ("Mystery"));
+            expect (PluginCatalog::vendors (sorted) == juce::StringArray { "Cableguys", "FabFilter", "Unknown" });
+        }
+
+        beginTest ("a new catalog with no saved list reports never scanned");
+        {
+            const auto folder = juce::File::createTempFile ("pdc-catalog");
+            PluginCatalog catalog (folder);
+            const auto s = catalog.getStatus();
+            expect (! s.scanning);
+            expectEquals (s.numPlugins, 0);
+            expectEquals ((juce::int64) s.lastScan.toMilliseconds(), (juce::int64) 0);
+        }
+
+        // Scans this machine's real VST3 folders. Off by default: set PDC_SCAN_TEST=1 to run it.
+        if (juce::SystemStats::getEnvironmentVariable ("PDC_SCAN_TEST", {}).isNotEmpty())
+        {
+            beginTest ("scan the real VST3 folders, save, and load the list again");
+
+            // PDC_SCAN_FOLDER keeps the list and crash guard between runs, to check a crashing plugin is skipped.
+            const auto keep = juce::SystemStats::getEnvironmentVariable ("PDC_SCAN_FOLDER", {});
+            const auto folder = keep.isNotEmpty() ? juce::File (keep) : juce::File::createTempFile ("pdc-scan");
+            {
+                PluginCatalog catalog (folder);
+                catalog.startScan();
+
+                while (catalog.scanNext())
+                    std::fflush (stdout);
+
+                const auto s = catalog.getStatus();
+                expect (! s.scanning);
+                logMessage ("Found " + juce::String (s.numPlugins) + " plug-ins, " + juce::String (s.numFailed) + " could not be read");
+                expect (s.numPlugins > 0);
+
+                for (const auto& d : catalog.getPlugins())
+                    logMessage ("  " + PluginCatalog::vendorOf (d) + " / " + d.name);
+            }
+
+            PluginCatalog reloaded (folder);
+            expect (reloaded.getStatus().numPlugins > 0, "the list is saved and loaded");
+            expect (reloaded.getStatus().lastScan.toMilliseconds() > 0);
+            if (keep.isEmpty())
+                folder.deleteRecursively();
+        }
+    }
+};
+
+static PluginCatalogTests pluginCatalogTests;
+
+} // namespace
+
+} // namespace pdc

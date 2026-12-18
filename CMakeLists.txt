@@ -30,7 +30,8 @@ add_library(pdc_core INTERFACE)
 target_sources(pdc_core INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/src/host/SlotProcessor.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/host/Chain.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/host/ChainState.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/host/ChainState.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/host/PluginCatalog.cpp")
 target_include_directories(pdc_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 juce_add_plugin(PdcHost
@@ -49,7 +50,10 @@ juce_add_plugin(PdcHost
 
 target_sources(PdcHost PRIVATE
     src/host/PluginProcessor.cpp
-    src/host/PluginEditor.cpp)
+    src/host/PluginEditor.cpp
+    src/host/EditorStyle.cpp
+    src/host/SettingsPage.cpp
+    src/host/PluginPicker.cpp)
 
 target_compile_definitions(PdcHost PUBLIC
     JUCE_PLUGINHOST_VST3=1

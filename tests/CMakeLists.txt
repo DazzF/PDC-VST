@@ -5,9 +5,11 @@ target_sources(PdcTests PRIVATE
     ShiftedPlayHeadTests.cpp
     MidiDelayQueueTests.cpp
     ChainTimingTests.cpp
-    ChainStateTests.cpp)
+    ChainStateTests.cpp
+    PluginCatalogTests.cpp)
 
 target_compile_definitions(PdcTests PRIVATE
+    JUCE_PLUGINHOST_VST3=1
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0)
 
