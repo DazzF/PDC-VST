@@ -97,7 +97,7 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-04 run E:** 1-bar cycle: +0.57, 7/7, same downbeat offsets as run A; bar 1 correct. Pass.
 - **TP-04 complete, pass.** The tempo-sync fault is fixed through PDC Host in every case tested (export, real time, mid-bar start, loop, 1-bar cycle). Open question 3 ticked.
 
-### TP-06 session 1 (in progress)
+### TP-06 session 1 (complete)
 
 - Checks 2, 4 and 6 already pass from TP-03/TP-04; check 10 partly. Remaining order: 3, 5, 8, 9, 7, 10, 12, 1, 11. [Run log](test-plans/runs/TP-06-2026-12-18.md).
 - **TP-06 check 3 pass:** Live shows 976 samples for PDC Host, equal to the host's total (960 + 16).
@@ -108,3 +108,6 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-06 check 10 pass:** after quitting and reopening, PDC Host restored order, bypass, latency and both plugins' settings; timing identical (−96). A no-duck export on the way was caused by the ShaperBox Input Filter I had chosen as a recall marker (it affects the audio trigger), not by the host; the high cut at 8.69 kHz also delayed detection by 2 samples.
 - **TP-06 check 12 pass:** at buffer 2048 the three modes match buffer 128 exactly (sync +0.48, audio −96, MIDI −94.52).
 - **TP-06 check 1 pass:** both editors work inside PDC Host; factory presets load and are audible; the host followed ShaperBox's latency change caused by its preset (305 → 16).
+- **TP-06 check 11 pass:** with ShaperBox's VST3 renamed, PDC Host showed "Missing: ShaperBox 3" as a pass-through; a set saved in that state restored "DJ Noise Chops" intact once the plugin was back. ShaperBox version 3.6.3.
+- **Milestone — TP-06 complete: all 12 v1 acceptance checks pass in Live 12.4.17.** PDC Host v1 meets its success measures with Pro-MB → ShaperBox 3.
+- **Open follow-ups:** mark the Live set modified when the hosted chain changes; TP-05 (song position across tracks) before v2; TP-07 (Metaplugin/PatchWork comparison); horizontal rack UI and host profiles from the README's not-done list.

@@ -1,5 +1,7 @@
 # TP-06: Reference case with PDC Host (v1 acceptance)
 
+> **Complete: all 12 checks pass** in Live 12.4.17 at buffers 128 and 2048. [Conclusion](runs/TP-06-2026-12-18.md#tp-06-conclusion).
+
 Checks the v1 success measures in the problem statement's "Requirements and success measures" table with the reference chain Pro-MB → ShaperBox 3, order unchanged, lookahead on.
 
 Method: [method.md](method.md). Needs: PDC Host build (see TP-03 for install), Pro-MB, ShaperBox 3. Run TP-01 first so the uncorrected offset is known.
@@ -39,5 +41,8 @@ Method: [method.md](method.md). Needs: PDC Host build (see TP-03 for install), P
 | 2026-12-18 | 12.4.17 | 128 | 9 Reorder | ShaperBox first: delay 0; Pro-MB: delay 16; total and Live 976 unchanged; duck +0.48, 31/31 | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
 | 2026-12-18 | 12.4.17 | 128 | 7 Tracks latency changes | During playback: Linear Phase → host 4032/4048, Live updated, duck +0.48; lookahead off → 0/16, duck +0.48; no dropouts heard | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
 | 2026-12-18 | 12.4.17 | 128 | 10 Saves and recalls state | Quit and reopen: order, Pro-MB bypass, latency 1937, Pro-MB Range +6 dB, ShaperBox mode and trigger settings restored; audio-trigger duck −96 after reopening = −96 before | **Pass** | Trigger filter changed for the test delayed detection by 2 smp until reset. [Log](runs/TP-06-2026-12-18.md) |
+| 2026-12-18 | 12.4.17 | 2048 | 11 Missing plugin kept | ShaperBox VST3 renamed: "Missing: ShaperBox 3" placeholder, audio passes, total 960; saved as new set; plugin restored: "DJ Noise Chops" and all tabs intact | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
 | 2026-12-18 | 12.4.17 | 2048 | 1 Hosts VST3s in series | Both editors work; presets "1 Full Band" (Pro-MB) and "DJ Noise Chops" (ShaperBox) loaded and audible; host followed the preset's latency change 305 → 16 (total 1265 → 976) | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
 | 2026-12-18 | 12.4.17 | 2048 | 12 Buffer sizes | Sync +0.48 (31/31), audio −96.00, MIDI −94.52: identical to buffer 128 | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
+
+**Status: complete (2026-12-18). All 12 checks pass.** [Conclusion](runs/TP-06-2026-12-18.md#tp-06-conclusion).
