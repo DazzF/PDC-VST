@@ -100,3 +100,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 ### TP-06 session 1 (in progress)
 
 - Checks 2, 4 and 6 already pass from TP-03/TP-04; check 10 partly. Remaining order: 3, 5, 8, 9, 7, 10, 12, 1, 11. [Run log](test-plans/runs/TP-06-2026-12-18.md).
+- **TP-06 check 3 pass:** Live shows 976 samples for PDC Host, equal to the host's total (960 + 16).
