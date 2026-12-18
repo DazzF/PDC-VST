@@ -82,7 +82,7 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 
 - **TP-03 Part 2 run 2 confirmed** by screenshot: Pro-MB first (960), ShaperBox second with MIDI delay 960 and song position −960, total 1265. Duck −94.52, identical to ShaperBox alone. **TP-03 complete, pass**: PDC Host delays MIDI exactly. First live confirmation that the host's per-slot correction works in Live.
 
-### TP-04 session 1 (in progress)
+### TP-04 session 1 (complete)
 
 - Testing the tempo-sync fix: ShaperBox in Sync inside PDC Host behind Pro-MB. Target +0.48 (plain-track no-latency baseline); uncorrected −959.52. [Run log](test-plans/runs/TP-04-2026-12-17.md).
 
@@ -94,3 +94,5 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **TP-04 run B:** real-time playback, resampled onto new tracks. Recording path adds −1 sample (kick reference). Corrected duck +0.48, identical to the export. The fix holds in real time. Resampling method added to method.md.
 - **TP-04 run C:** playback started mid-bar at 3.2.1: duck +0.23 (recording offset 0 this take), all within ±1; the first duck at 3.2 is correct. Pass.
 - **TP-04 run D:** loop 1.1.1–3.1.1, last of ≥3 passes. Corrected duck +0.50, all within ±1; beat 1.1 straight after the wrap is in place (silent +1 to +2908 like every beat). Wrapped song position handled. Pass.
+- **TP-04 run E:** 1-bar cycle: +0.57, 7/7, same downbeat offsets as run A; bar 1 correct. Pass.
+- **TP-04 complete, pass.** The tempo-sync fault is fixed through PDC Host in every case tested (export, real time, mid-bar start, loop, 1-bar cycle). Open question 3 ticked.
