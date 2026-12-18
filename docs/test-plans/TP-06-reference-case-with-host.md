@@ -37,4 +37,5 @@ Method: [method.md](method.md). Needs: PDC Host build (see TP-03 for install), P
 | 2026-12-18 | 12.4.17 | 128 | 5 Audio sidechain aligned | mean −96.00, min −96, max −96 (= TP-02 baseline D); ShaperBox delay 960, total 1937 | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
 | 2026-12-18 | 12.4.17 | 128 | 8 Bypass keeps timing | Pro-MB bypassed: mean +0.48, 31/31 within ±1; latency 976 in host and Live, unchanged; no dropout when toggling during playback | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
 | 2026-12-18 | 12.4.17 | 128 | 9 Reorder | ShaperBox first: delay 0; Pro-MB: delay 16; total and Live 976 unchanged; duck +0.48, 31/31 | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
+| 2026-12-18 | 12.4.17 | 128 | 7 Tracks latency changes | During playback: Linear Phase → host 4032/4048, Live updated, duck +0.48; lookahead off → 0/16, duck +0.48; no dropouts heard | **Pass** | [Log](runs/TP-06-2026-12-18.md) |
 | 2026-12-18 | 12.4.17 | 128 | 10 Saves and recalls state (partial) | Save, close, reopen: Pro-MB → ShaperBox, Sync mode, total 976 restored | Pass (bypass not yet tested) | [Log](runs/TP-04-2026-12-17.md) |
