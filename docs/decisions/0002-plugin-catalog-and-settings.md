@@ -18,8 +18,10 @@ Decisions taken with the user on 2026-12-18:
 
 1. **Plugin catalog** (`pdc::PluginCatalog`), one per process, shared by every PDC instance (`juce::SharedResourcePointer`).
    - Holds a `juce::KnownPluginList` saved to `%APPDATA%\OTG\PDC\plugins.xml` (macOS: `~/Library/Application Support/OTG/PDC/plugins.xml`), with the time of the last scan. Scan once; every set and instance uses it.
-   - **Rescan** scans the standard VST3 folders (`VST3PluginFormat::getDefaultLocationsToSearch`) into a fresh list that replaces the old one when done, so removed plugins disappear. Most VST3s are read from their `moduleinfo.json` without loading them; the rest must be loaded. The scan runs **on the message thread, one plugin file per timer tick**, because many plugins may only be loaded there: a first version scanned on a background thread and Sylenth1 crashed the process (2026-12-18). The UI stays responsive between files; a slow plugin briefly holds it.
-   - **Crash guard:** the scan uses JUCE's dead-man's-pedal file (`scan-in-progress.txt` beside the list). If a plugin crashes Live during a scan, the next scan blacklists it instead of crashing again. Plugins that fail or are blacklisted are counted in the status line.
+   - **Rescan** scans the standard VST3 folders (`VST3PluginFormat::getDefaultLocationsToSearch`). Plugins already listed whose files have not changed since are kept without being read again; new and changed files, and files that failed last time, are read. The new list replaces the old one when done, so removed plugins disappear.
+   - **Out-of-process scanning** (revised 2026-12-18, see below): each plugin file is read by **PDC Scanner** (`PDCScanner.exe`, `src/scanner/ScannerMain.cpp`), a small helper program shipped inside `PDC.vst3` (Windows: beside the plugin binary in `Contents/x86_64-win`; macOS: `Contents/Helpers/PDCScanner.app`). PDC runs `PDCScanner --scan <file> <output.xml>`; the helper loads the plugin, writes its descriptions and exits. A crash, a non-zero exit code, no output, or more than 60 s counts as a failed file. A plugin that crashes or hangs takes down the helper, never the DAW.
+   - Up to 4 helpers run at once. A timer on the message thread starts them and collects their results, so PDC never waits on a plugin and its window stays responsive.
+   - Files that failed are counted in the status line and saved in the list for information; every Rescan tries them again.
    - PDC itself is left out of the list (it cannot host itself).
 2. **Settings page** in the PDC window, opened by a gear icon at the top right. Layout follows Ableton: section heading with a rule (**Plug-In Sources**), label on the left and control on the right. One row for now: **Rescan Plug-Ins [Rescan]**, with a status line (count, failures, last scan time, or progress and the plugin being scanned).
 3. **Plugin picker:** **Load plugin…** opens a panel with a search box (focused) and a list.
@@ -31,5 +33,16 @@ Decisions taken with the user on 2026-12-18:
 ## Consequences
 
 - Loading a plugin no longer needs the file system; the file chooser is removed.
-- Scanning runs inside the DAW's process. The crash guard limits the damage to one crash per bad plugin; an out-of-process scanner would need a helper executable and is left for later.
-- Custom scan folders, other formats, and clearing the blacklist are not offered yet; they fit as further rows on the same settings page.
+- PDC ships two binaries: the plugin and PDC Scanner. An installer, and code signing on macOS, must include the helper. If it is missing, Settings says so and no scan runs.
+- Each file costs a process start, so a first scan takes longer than in-process; later scans read only what changed.
+- Custom scan folders, other formats, and a full rescan of unchanged files are not offered yet; they fit as further rows on the same settings page.
+
+## Revision 2026-12-18: why the scan left the DAW's process
+
+The first version scanned inside the DAW, one file per timer tick, with JUCE's dead-man's-pedal file as a crash guard. In Live the first Rescan crashed Live (access violation). Two causes:
+
+1. **Overlapping scans.** Sylenth1 runs a message loop while it loads, so the scan timer fired again and started loading the next plugin (iZotope Tonal Balance Control 3) before Sylenth1 had finished; the crash guard held both files at once. A re-entry guard fixed that.
+2. **Plugins that crash when read in a host.** With the guard in place, a scan outside Live still crashed once on each of 7 plugins: Sylenth1, BEATMAKER, and Steinberg Retrologue, Padshop, HALion Sonic, Groove Agent SE and Backbone. In-process, each would crash Live once before the crash guard skipped it.
+
+Live and other DAWs read plugins in a separate process for this reason, and PDC now does the same.
+

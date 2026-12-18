@@ -21,12 +21,28 @@ namespace
     }
 }
 
-PluginCatalog::PluginCatalog() : PluginCatalog (getDefaultFolder()) {}
+//==============================================================================
+/** One PDC Scanner process reading one plugin file. */
+struct PluginCatalog::Job
+{
+    juce::String file;
+    juce::File output;
+    juce::ChildProcess process;
+    juce::uint32 started = 0;
+};
 
-PluginCatalog::PluginCatalog (const juce::File& f)
+namespace
+{
+    constexpr int maxJobs = 4;              // scanner processes at once
+    constexpr juce::uint32 timeLimitMs = 60000; // a plugin taking longer than this has hung, or is waiting on a dialog
+}
+
+PluginCatalog::PluginCatalog() : PluginCatalog (getDefaultFolder(), getDefaultScanner()) {}
+
+PluginCatalog::PluginCatalog (const juce::File& f, const juce::File& scanner)
     : folder (f),
       listFile (f.getChildFile ("plugins.xml")),
-      pedalFile (f.getChildFile ("scan-in-progress.txt"))
+      scannerExe (scanner)
 {
     load();
 }
@@ -34,6 +50,12 @@ PluginCatalog::PluginCatalog (const juce::File& f)
 PluginCatalog::~PluginCatalog()
 {
     stopTimer();
+
+    for (auto& job : jobs)
+    {
+        job->process.kill();
+        job->output.deleteFile();
+    }
 }
 
 juce::File PluginCatalog::getDefaultFolder()
@@ -43,6 +65,18 @@ juce::File PluginCatalog::getDefaultFolder()
     base = base.getChildFile ("Application Support");
    #endif
     return base.getChildFile ("OTG").getChildFile ("PDC");
+}
+
+juce::File PluginCatalog::getDefaultScanner()
+{
+    // In a plugin this is the plugin's own binary, inside the bundle.
+    const auto self = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
+   #if JUCE_MAC
+    return self.getParentDirectory().getSiblingFile ("Helpers")
+               .getChildFile ("PDCScanner.app/Contents/MacOS/PDCScanner");
+   #else
+    return self.getSiblingFile ("PDCScanner.exe");
+   #endif
 }
 
 //==============================================================================
@@ -115,83 +149,158 @@ PluginCatalog::Status PluginCatalog::getStatus() const
     return { scanning, progress, current, plugins.size(), failed, lastScan };
 }
 
-void PluginCatalog::startScan()
+bool PluginCatalog::startScan()
 {
-    if (scanner != nullptr)
-        return;
+    if (scanning)
+        return true;
+
+    if (! scannerExe.existsAsFile())
+        return false;
 
     folder.createDirectory();
-    found = std::make_unique<juce::KnownPluginList>();
+    folder.getChildFile ("scan-in-progress.txt").deleteFile(); // crash guard of the old in-process scan
+
+    // Plugins already listed whose files have not changed since are kept, not read again.
+    toScan.clear();
+    found.clear();
+    failedThisScan.clear();
+
+    const auto previous = getPlugins();
+
+    for (const auto& file : format.searchPathsForPlugins (format.getDefaultLocationsToSearch(), true, false))
+    {
+        juce::Array<juce::PluginDescription> kept;
+
+        for (const auto& d : previous)
+            if (d.fileOrIdentifier == file && ! format.pluginNeedsRescanning (d))
+                kept.add (d);
+
+        if (kept.isEmpty())
+            toScan.add (file);
+        else
+            found.addArray (kept);
+    }
+
+    numToScan = toScan.size();
+    numDone = 0;
 
     {
         std::lock_guard<std::mutex> g (lock);
-
-        for (const auto& b : blacklist)
-            found->addToBlacklist (b);
-
         scanning = true;
         progress = 0.0f;
         current = {};
     }
 
-    // The scanner blacklists anything left in the crash guard by a scan that crashed.
-    scanner = std::make_unique<juce::PluginDirectoryScanner> (*found, format, format.getDefaultLocationsToSearch(),
-                                                               true, pedalFile, false);
-    {
-        // Remember those at once: if another plugin crashes this scan, they must stay skipped.
-        std::lock_guard<std::mutex> g (lock);
-        blacklist = found->getBlacklistedFiles();
-        current = scanner->getNextPluginFileThatWillBeScanned();
-    }
-
-    save();
-    startTimer (10); // let the UI show "Scanning..." before the first plugin is loaded
+    startTimer (20);
+    return true;
 }
 
 void PluginCatalog::timerCallback()
 {
-    if (! scanNext())
+    if (! poll())
         stopTimer();
 }
 
-bool PluginCatalog::scanNext()
+bool PluginCatalog::poll()
 {
-    if (scanner == nullptr)
+    if (! scanning)
         return false;
 
-    juce::String name;
-    const auto more = scanner->scanNextFile (true, name);
+    // Collect the helpers that have finished, or taken too long.
+    for (auto it = jobs.begin(); it != jobs.end();)
+    {
+        auto& job = **it;
+
+        if (job.process.isRunning())
+        {
+            if (juce::Time::getMillisecondCounter() - job.started < timeLimitMs)
+            {
+                ++it;
+                continue;
+            }
+
+            job.process.kill();
+        }
+
+        finishJob (job);
+        it = jobs.erase (it);
+        ++numDone;
+    }
+
+    while ((int) jobs.size() < maxJobs && ! toScan.isEmpty())
+    {
+        const auto file = toScan[0];
+        toScan.remove (0);
+
+        if (! startJob (file))
+        {
+            failedThisScan.add (file);
+            ++numDone;
+        }
+    }
 
     {
         std::lock_guard<std::mutex> g (lock);
-        progress = scanner->getProgress();
-        current = more ? scanner->getNextPluginFileThatWillBeScanned() : juce::String();
+        progress = numToScan > 0 ? (float) numDone / (float) numToScan : 1.0f;
+        current = jobs.empty() ? juce::String() : juce::File (jobs.front()->file).getFileNameWithoutExtension();
     }
 
-    if (! more)
-        finishScan();
+    if (! jobs.empty() || ! toScan.isEmpty())
+        return true;
 
-    return more;
+    finishScan();
+    return false;
+}
+
+bool PluginCatalog::startJob (const juce::String& file)
+{
+    auto job = std::make_unique<Job>();
+    job->file = file;
+    job->output = juce::File::createTempFile (".pdcscan.xml");
+    job->started = juce::Time::getMillisecondCounter();
+
+    if (! job->process.start (juce::StringArray { scannerExe.getFullPathName(), "--scan", file,
+                                                  job->output.getFullPathName() }, 0))
+        return false;
+
+    jobs.push_back (std::move (job));
+    return true;
+}
+
+void PluginCatalog::finishJob (Job& job)
+{
+    const auto exitedCleanly = ! job.process.isRunning() && job.process.getExitCode() == 0;
+    const auto xml = exitedCleanly ? juce::XmlDocument::parse (job.output) : nullptr;
+    job.output.deleteFile();
+
+    auto added = 0;
+
+    if (xml != nullptr && xml->hasTagName ("PDCScan"))
+    {
+        for (auto* e : xml->getChildIterator())
+        {
+            juce::PluginDescription d;
+
+            if (d.loadFromXml (*e))
+            {
+                found.add (d);
+                ++added;
+            }
+        }
+    }
+
+    if (added == 0)
+        failedThisScan.add (job.file);
 }
 
 void PluginCatalog::finishScan()
 {
-    const auto numFailed = scanner->getFailedFiles().size();
-    scanner.reset(); // tells the list the scan is finished
-
-    juce::Array<juce::PluginDescription> types;
-
-    for (const auto& t : found->getTypes())
-        types.add (t);
-
-    const auto newBlacklist = found->getBlacklistedFiles();
-    found.reset();
-
-    setPlugins (types, numFailed + newBlacklist.size(), juce::Time::getCurrentTime());
+    setPlugins (found, failedThisScan.size(), juce::Time::getCurrentTime());
+    found.clear();
 
     {
         std::lock_guard<std::mutex> g (lock);
-        blacklist = newBlacklist;
+        failedFiles = failedThisScan;
         scanning = false;
         progress = 1.0f;
         current = {};
@@ -220,7 +329,7 @@ void PluginCatalog::load()
 
     {
         std::lock_guard<std::mutex> g (lock);
-        blacklist = list.getBlacklistedFiles();
+        failedFiles = list.getBlacklistedFiles();
     }
 
     setPlugins (types, xml->getIntAttribute ("failed"),
@@ -238,8 +347,8 @@ void PluginCatalog::save() const
         for (const auto& d : plugins)
             list.addType (d);
 
-        for (const auto& b : blacklist)
-            list.addToBlacklist (b);
+        for (const auto& f : failedFiles) // kept for information: every rescan tries them again
+            list.addToBlacklist (f);
 
         xml.setAttribute ("version", 1);
         xml.setAttribute ("lastScan", juce::String (lastScan.toMilliseconds()));

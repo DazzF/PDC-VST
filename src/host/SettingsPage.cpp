@@ -23,7 +23,7 @@ SettingsPage::SettingsPage (PluginCatalog& c) : catalog (c)
 
     rescanButton.setLookAndFeel (&pills);
     rescanButton.setTooltip ("Scan the standard VST3 folders for plug-ins");
-    rescanButton.onClick = [this] { catalog.startScan(); updateStatus(); };
+    rescanButton.onClick = [this] { scannerMissing = ! catalog.startScan(); updateStatus(); };
 
     doneButton.setLookAndFeel (&pills);
     doneButton.onClick = [this] { if (onDone != nullptr) onDone(); };
@@ -95,7 +95,11 @@ void SettingsPage::updateStatus()
 
     juce::String text;
 
-    if (s.scanning)
+    if (scannerMissing)
+    {
+        text << "Can't scan: PDCScanner is missing from the PDC plug-in. Reinstall PDC.";
+    }
+    else if (s.scanning)
     {
         text << "Scanning VST3 plug-ins: " << juce::roundToInt (s.progress * 100.0f) << "%";
 

@@ -44,7 +44,7 @@ public:
         beginTest ("plugins are sorted by vendor then name, and vendors listed once");
         {
             const auto folder = juce::File::createTempFile ("pdc-catalog");
-            PluginCatalog catalog (folder);
+            PluginCatalog catalog (folder, {});
             catalog.setPlugins ({ all[1], all[3], all[2], all[0] }, 0, {});
             const auto sorted = catalog.getPlugins();
             expectEquals (sorted[0].name, juce::String ("ShaperBox 3"));
@@ -57,11 +57,20 @@ public:
         beginTest ("a new catalog with no saved list reports never scanned");
         {
             const auto folder = juce::File::createTempFile ("pdc-catalog");
-            PluginCatalog catalog (folder);
+            PluginCatalog catalog (folder, {});
             const auto s = catalog.getStatus();
             expect (! s.scanning);
             expectEquals (s.numPlugins, 0);
             expectEquals ((juce::int64) s.lastScan.toMilliseconds(), (juce::int64) 0);
+        }
+
+        beginTest ("without the scanner program a scan does not start");
+        {
+            const auto folder = juce::File::createTempFile ("pdc-catalog");
+            PluginCatalog catalog (folder, folder.getChildFile ("no-such-scanner.exe"));
+            expect (! catalog.startScan());
+            expect (! catalog.getStatus().scanning);
+            expect (! catalog.poll());
         }
 
         // Scans this machine's real VST3 folders. Off by default: set PDC_SCAN_TEST=1 to run it.
@@ -69,15 +78,19 @@ public:
         {
             beginTest ("scan the real VST3 folders, save, and load the list again");
 
-            // PDC_SCAN_FOLDER keeps the list and crash guard between runs, to check a crashing plugin is skipped.
+            // PDC_SCANNER is the built PDCScanner; PDC_SCAN_FOLDER keeps the list between runs.
+            const juce::File scanner (juce::SystemStats::getEnvironmentVariable ("PDC_SCANNER", {}));
             const auto keep = juce::SystemStats::getEnvironmentVariable ("PDC_SCAN_FOLDER", {});
             const auto folder = keep.isNotEmpty() ? juce::File (keep) : juce::File::createTempFile ("pdc-scan");
             {
-                PluginCatalog catalog (folder);
-                catalog.startScan();
+                PluginCatalog catalog (folder, scanner);
+                const auto startTime = juce::Time::getMillisecondCounter();
+                expect (catalog.startScan(), "PDC_SCANNER names the scanner program");
 
-                while (catalog.scanNext())
-                    std::fflush (stdout);
+                while (catalog.poll())
+                    juce::Thread::sleep (20);
+
+                logMessage ("Scan took " + juce::String ((juce::Time::getMillisecondCounter() - startTime) / 1000.0, 1) + " s");
 
                 const auto s = catalog.getStatus();
                 expect (! s.scanning);
@@ -88,7 +101,7 @@ public:
                     logMessage ("  " + PluginCatalog::vendorOf (d) + " / " + d.name);
             }
 
-            PluginCatalog reloaded (folder);
+            PluginCatalog reloaded (folder, {});
             expect (reloaded.getStatus().numPlugins > 0, "the list is saved and loaded");
             expect (reloaded.getStatus().lastScan.toMilliseconds() > 0);
             if (keep.isEmpty())

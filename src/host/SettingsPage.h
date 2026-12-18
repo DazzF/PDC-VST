@@ -29,6 +29,7 @@ public:
 private:
     void timerCallback() override;
     void updateStatus();
+    bool scannerMissing = false;
 
     PluginCatalog& catalog;
     style::PillLookAndFeel pills;

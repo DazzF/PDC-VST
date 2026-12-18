@@ -70,6 +70,42 @@ target_link_libraries(PdcHost
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
 
+# PDC Scanner: reads one plugin file in a process of its own, so a plugin that crashes while
+# being scanned takes down the scanner rather than the DAW. It ships inside PDC.vst3.
+juce_add_gui_app(PdcScanner
+    COMPANY_NAME "OTG"
+    PRODUCT_NAME "PDCScanner"
+    BUNDLE_ID    "com.otg.pdc.scanner"
+    PLIST_TO_MERGE "<plist><dict><key>LSUIElement</key><true/></dict></plist>")
+
+target_sources(PdcScanner PRIVATE src/scanner/ScannerMain.cpp)
+
+target_compile_definitions(PdcScanner PRIVATE
+    JUCE_PLUGINHOST_VST3=1
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0)
+
+target_link_libraries(PdcScanner
+    PRIVATE
+        juce::juce_audio_processors
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)
+
+# Put the scanner in the bundle: beside the plugin binary on Windows, in Contents/Helpers on macOS.
+add_dependencies(PdcHost_VST3 PdcScanner)
+if(APPLE)
+    add_custom_command(TARGET PdcHost_VST3 POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:PdcHost_VST3>/Contents/Helpers"
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory "$<TARGET_BUNDLE_DIR:PdcScanner>"
+                "$<TARGET_BUNDLE_DIR:PdcHost_VST3>/Contents/Helpers/$<TARGET_BUNDLE_DIR_NAME:PdcScanner>"
+        VERBATIM)
+else()
+    add_custom_command(TARGET PdcHost_VST3 POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy "$<TARGET_FILE:PdcScanner>" "$<TARGET_FILE_DIR:PdcHost_VST3>"
+        VERBATIM)
+endif()
+
 if(PDC_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)

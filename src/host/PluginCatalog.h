@@ -2,7 +2,9 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include <memory>
 #include <mutex>
+#include <vector>
 
 namespace pdc
 {
@@ -11,10 +13,12 @@ namespace pdc
 
     One per process, shared by every PDC instance through juce::SharedResourcePointer. The list is
     saved to the user's application data folder, so a scan is done once for every set and instance.
-    Scans run on the message thread, one plugin file per timer tick: many plugins may only be loaded
-    there, and a VST3 without a moduleinfo.json has to be loaded to be read. A dead-man's-pedal file
-    makes a plugin that crashes the DAW during a scan be blacklisted on the next scan.
-    See docs/decisions/0002.
+
+    Each plugin file is read by PDC Scanner, a helper program shipped in PDC.vst3, in a process of
+    its own: a plugin that crashes or hangs while it is read takes down only the helper, and the file
+    is counted as failed. A few helpers run at once; a timer starts them and collects their results,
+    so the message thread never waits on a plugin. Files already in the list and unchanged since are
+    not read again. See docs/decisions/0002.
 
     Call everything on the message thread.
 */
@@ -22,7 +26,7 @@ class PluginCatalog final : private juce::Timer
 {
 public:
     PluginCatalog();
-    explicit PluginCatalog (const juce::File& folder); // for tests
+    PluginCatalog (const juce::File& folder, const juce::File& scannerExecutable); // for tests
     ~PluginCatalog() override;
 
     struct Status
@@ -31,23 +35,28 @@ public:
         float progress = 0.0f;          // 0..1 while scanning
         juce::String currentPlugin;     // being scanned
         int numPlugins = 0;
-        int numFailed = 0;              // could not be read, or blacklisted after a crash
+        int numFailed = 0;              // files that could not be read
         juce::Time lastScan;            // zero if never scanned
     };
 
-    /** Starts a scan of the standard VST3 folders, unless one is running. */
-    void startScan();
+    /** Starts a scan of the standard VST3 folders, unless one is running. Returns false if the
+        scanner program is missing, in which case nothing is scanned. */
+    bool startScan();
 
-    /** Scans the next plugin file; returns false once the scan has finished. Normally driven by
-        the catalog's timer; tests call it directly. */
-    bool scanNext();
+    /** Starts and collects scanner processes; returns false once the scan has finished. Normally
+        driven by the catalog's timer; tests call it directly. */
+    bool poll();
+
     Status getStatus() const;
 
     /** Every known plugin except PDC itself, sorted by vendor then name. */
     juce::Array<juce::PluginDescription> getPlugins() const;
 
-    /** Folder holding plugins.xml and the scan crash guard. */
+    /** Folder holding plugins.xml. */
     static juce::File getDefaultFolder();
+
+    /** Where PDC Scanner is: inside the bundle this code was loaded from. */
+    static juce::File getDefaultScanner();
 
     //==============================================================================
     /** True if every whitespace-separated word of query is in the plugin's name or vendor (any case). */
@@ -66,25 +75,33 @@ public:
     void setPlugins (const juce::Array<juce::PluginDescription>&, int numFailed, juce::Time scanTime);
 
 private:
+    struct Job;
+
     void timerCallback() override;
+    bool startJob (const juce::String& file);
+    void finishJob (Job&);
     void finishScan();
     void load();
     void save() const;
 
-    const juce::File folder, listFile, pedalFile;
+    const juce::File folder, listFile, scannerExe;
 
     mutable std::mutex lock;
     juce::Array<juce::PluginDescription> plugins;
-    juce::StringArray blacklist;
+    juce::StringArray failedFiles;
     int failed = 0;
     juce::Time lastScan;
     bool scanning = false;
     float progress = 0.0f;
     juce::String current;
 
+    // The scan in progress.
     juce::VST3PluginFormat format;
-    std::unique_ptr<juce::KnownPluginList> found;
-    std::unique_ptr<juce::PluginDirectoryScanner> scanner;
+    juce::StringArray toScan;
+    int numToScan = 0, numDone = 0;
+    juce::Array<juce::PluginDescription> found;
+    juce::StringArray failedThisScan;
+    std::vector<std::unique_ptr<Job>> jobs;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginCatalog)
 };
