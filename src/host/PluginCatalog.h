@@ -35,6 +35,7 @@ public:
         float progress = 0.0f;          // 0..1 while scanning
         juce::String currentPlugin;     // being scanned
         int numPlugins = 0;
+        int numInstruments = 0;         // of numPlugins; not offered, as PDC hosts effects
         int numFailed = 0;              // files that could not be read
         juce::Time lastScan;            // zero if never scanned
     };
@@ -61,6 +62,9 @@ public:
     //==============================================================================
     /** True if every whitespace-separated word of query is in the plugin's name or vendor (any case). */
     static bool matches (const juce::PluginDescription&, const juce::String& query);
+
+    /** The plugins that are not instruments: PDC hosts a chain of effects. */
+    static juce::Array<juce::PluginDescription> effectsOnly (const juce::Array<juce::PluginDescription>&);
 
     /** The plugins matching query, in their original order. */
     static juce::Array<juce::PluginDescription> filter (const juce::Array<juce::PluginDescription>&, const juce::String& query);

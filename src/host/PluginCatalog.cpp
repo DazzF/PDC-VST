@@ -103,6 +103,17 @@ juce::Array<juce::PluginDescription> PluginCatalog::filter (const juce::Array<ju
     return result;
 }
 
+juce::Array<juce::PluginDescription> PluginCatalog::effectsOnly (const juce::Array<juce::PluginDescription>& all)
+{
+    juce::Array<juce::PluginDescription> result;
+
+    for (const auto& d : all)
+        if (! d.isInstrument)
+            result.add (d);
+
+    return result;
+}
+
 juce::StringArray PluginCatalog::vendors (const juce::Array<juce::PluginDescription>& all)
 {
     juce::StringArray result;
@@ -146,7 +157,8 @@ juce::Array<juce::PluginDescription> PluginCatalog::getPlugins() const
 PluginCatalog::Status PluginCatalog::getStatus() const
 {
     std::lock_guard<std::mutex> g (lock);
-    return { scanning, progress, current, plugins.size(), failed, lastScan };
+    const auto numInstruments = plugins.size() - effectsOnly (plugins).size();
+    return { scanning, progress, current, plugins.size(), numInstruments, failed, lastScan };
 }
 
 bool PluginCatalog::startScan()

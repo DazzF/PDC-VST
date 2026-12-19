@@ -64,6 +64,23 @@ public:
             expectEquals ((juce::int64) s.lastScan.toMilliseconds(), (juce::int64) 0);
         }
 
+        beginTest ("instruments are not offered, and are counted");
+        {
+            auto synth = all[0];
+            synth.name = "Synth";
+            synth.isInstrument = true;
+
+            const auto effects = PluginCatalog::effectsOnly ({ all[0], synth, all[1] });
+            expectEquals (effects.size(), 2);
+            expect (effects[0].name != "Synth" && effects[1].name != "Synth");
+
+            const auto folder = juce::File::createTempFile ("pdc-catalog");
+            PluginCatalog catalog (folder, {});
+            catalog.setPlugins ({ all[0], synth, all[1] }, 0, {});
+            expectEquals (catalog.getStatus().numPlugins, 3);
+            expectEquals (catalog.getStatus().numInstruments, 1);
+        }
+
         beginTest ("without the scanner program a scan does not start");
         {
             const auto folder = juce::File::createTempFile ("pdc-catalog");

@@ -277,7 +277,7 @@ void HostEditor::showPluginPicker()
         return;
 
     auto& catalog = processor.getCatalog();
-    auto picker = std::make_unique<PluginPicker> (catalog.getPlugins(), catalog.getStatus().scanning);
+    auto picker = std::make_unique<PluginPicker> (PluginCatalog::effectsOnly (catalog.getPlugins()), catalog.getStatus().scanning);
     picker->setSize (380, juce::jlimit (160, 420, getHeight() - 50));
 
     auto close = [this]

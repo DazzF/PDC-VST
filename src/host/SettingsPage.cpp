@@ -112,10 +112,19 @@ void SettingsPage::updateStatus()
     }
     else
     {
-        text << "Found " << s.numPlugins << " VST3 plug-in" << (s.numPlugins == 1 ? "" : "s");
+        const auto numEffects = s.numPlugins - s.numInstruments;
+        text << "Found " << numEffects << " VST3 effect" << (numEffects == 1 ? "" : "s");
+
+        juce::StringArray notes;
+
+        if (s.numInstruments > 0)
+            notes.add (juce::String (s.numInstruments) + " instrument" + (s.numInstruments == 1 ? "" : "s") + " not shown");
 
         if (s.numFailed > 0)
-            text << " (" << s.numFailed << " could not be read)";
+            notes.add (juce::String (s.numFailed) + " could not be read");
+
+        if (! notes.isEmpty())
+            text << " (" << notes.joinIntoString (", ") << ")";
 
         text << "\nLast scan " << s.lastScan.formatted ("%d %b %Y %H:%M");
     }
