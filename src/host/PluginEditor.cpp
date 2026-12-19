@@ -96,6 +96,16 @@ public:
     }
 
     void itemDragEnter (const SourceDetails&) override  { setHighlight (true); }
+
+    void itemDragMove (const SourceDetails& details) override
+    {
+        // Scroll the list when dragging near its top or bottom edge.
+        if (auto* view = findParentComponentOfClass<juce::Viewport>())
+        {
+            const auto pos = view->getLocalPoint (this, details.localPosition);
+            view->autoScroll (pos.x, pos.y, 24, 8);
+        }
+    }
     void itemDragExit (const SourceDetails&) override   { setHighlight (false); }
 
     void itemDropped (const SourceDetails& details) override
@@ -153,6 +163,9 @@ HostEditor::HostEditor (HostProcessor& p)
     addAndMakeVisible (loadButton);
     addAndMakeVisible (totalLabel);
     addAndMakeVisible (missingLabel);
+    rowsView.setViewedComponent (&rowsContent, false);
+    rowsView.setScrollBarsShown (true, false); // vertical only, shown when needed
+    addAndMakeVisible (rowsView);
     missingLabel.setColour (juce::Label::textColourId, juce::Colours::orange);
     loadButton.onClick = [this] { showPluginPicker(); };
 
@@ -176,6 +189,8 @@ HostEditor::HostEditor (HostProcessor& p)
     processor.getChain().onBeforeSlotsRemoved = [this] { windows.clear(); };
 
     setResizable (true, true);
+    // Smallest size that still shows the top bar, a readable row and a few rows of the chain.
+    setResizeLimits (640, 220, 4096, 4096);
     setSize (820, 420);
     refreshSlots();
     startTimerHz (5);
@@ -211,8 +226,19 @@ void HostEditor::resized()
     missingLabel.setBounds (r.removeFromTop (missingLabel.getText().isEmpty() ? 0 : 24));
     r.removeFromTop (4);
 
-    for (auto& row : rows)
-        row->setBounds (r.removeFromTop (32));
+    rowsView.setBounds (r);
+    layoutRows();
+}
+
+void HostEditor::layoutRows()
+{
+    // Leave room for the scroll bar only when it is needed.
+    const auto contentHeight = (int) rows.size() * rowHeight;
+    const auto scrollBar = contentHeight > rowsView.getHeight() ? rowsView.getScrollBarThickness() : 0;
+    rowsContent.setSize (juce::jmax (0, rowsView.getWidth() - scrollBar), contentHeight);
+
+    for (size_t i = 0; i < rows.size(); ++i)
+        rows[i]->setBounds (0, (int) i * rowHeight, rowsContent.getWidth(), rowHeight);
 }
 
 void HostEditor::timerCallback()
@@ -227,6 +253,7 @@ void HostEditor::refreshSlots()
 
     if (processor.getChain().getChangeCount() != shownChangeCount)
     {
+        const auto added = infos.size() > rows.size() && shownChangeCount >= 0;
         rows.clear();
 
         for (size_t i = 0; i < infos.size(); ++i)
@@ -241,7 +268,7 @@ void HostEditor::refreshSlots()
             callbacks.move        = [this, &chain] (int from, int to) { chain.moveSlot (from, to); postRefresh(); };
 
             rows.push_back (std::make_unique<SlotRow> (index, std::move (callbacks)));
-            addAndMakeVisible (*rows.back());
+            rowsContent.addAndMakeVisible (*rows.back());
         }
 
         shownChangeCount = processor.getChain().getChangeCount();
@@ -252,6 +279,10 @@ void HostEditor::refreshSlots()
                                                       + missing.joinIntoString (", "),
                               juce::dontSendNotification);
         resized();
+
+        // Show a newly added plugin, which goes at the end of the chain.
+        if (added)
+            rowsView.setViewPosition (0, juce::jmax (0, rowsContent.getHeight() - rowsView.getHeight()));
     }
 
     for (size_t i = 0; i < infos.size(); ++i)

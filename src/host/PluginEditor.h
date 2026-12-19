@@ -35,6 +35,9 @@ private:
     void refreshSlots();
     void postRefresh(); // refresh after the current callback returns, so rows are never deleted mid-click
     void openHostedEditor (int slotIndex);
+    void layoutRows();
+
+    static constexpr int rowHeight = 32;
 
     class SlotRow;
     class HostedWindow;
@@ -46,6 +49,8 @@ private:
     juce::Component::SafePointer<juce::CallOutBox> pickerBox;
     juce::Label totalLabel;
     juce::Label missingLabel;
+    juce::Component rowsContent;  // declared first so the viewport goes before it
+    juce::Viewport rowsView;      // scrolls the rows when they do not fit
     std::vector<std::unique_ptr<SlotRow>> rows;
     std::vector<std::unique_ptr<HostedWindow>> windows;
     int shownChangeCount = -1;
