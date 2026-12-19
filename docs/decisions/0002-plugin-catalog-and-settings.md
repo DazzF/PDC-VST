@@ -24,7 +24,7 @@ Decisions taken with the user on 2026-12-18:
    - Files that failed are counted in the status line and saved in the list for information; every Rescan tries them again.
    - PDC itself is left out of the list (it cannot host itself).
 2. **Settings page** in the PDC window, opened by a gear icon at the top right. Layout follows Ableton: section heading with a rule (**Plug-In Sources**), label on the left and control on the right. One row for now: **Rescan Plug-Ins [Rescan]**, with a status line (count, failures, last scan time, or progress and the plugin being scanned).
-3. **Plugin picker:** **Load plugin…** opens a panel with a search box (focused) and a list.
+3. **Plugin picker:** **Load plugin…** opens a panel with a search box (focused) and a list. It offers **effects only** (added 2026-12-19 at the user's request): instruments are scanned and kept in the list but not offered, as PDC hosts an effect chain, and Settings says how many are not shown.
    - Empty search: vendors (with plugin counts); clicking one shows its plugins, with a row back to all vendors.
    - Typing: every plugin whose name or vendor contains all the typed words, shown as "Name — Vendor". Enter loads the selected (or first) match; arrow keys move the selection.
    - No scan yet: the panel says so and offers to open Settings.
