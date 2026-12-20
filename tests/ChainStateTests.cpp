@@ -20,8 +20,8 @@ public:
                                    .withInput  ("Input",     juce::AudioChannelSet::stereo(), true)
                                    .withOutput ("Output",    juce::AudioChannelSet::stereo(), true)
                                    .withInput  ("Sidechain", juce::AudioChannelSet::stereo(), true)),
-          name (std::move (pluginName)),
-          setting (initialSetting)
+          setting (initialSetting),
+          name (std::move (pluginName))
     {
         setLatencySamples (latency);
     }

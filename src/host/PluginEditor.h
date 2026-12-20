@@ -42,7 +42,7 @@ private:
     class SlotRow;
     class HostedWindow;
 
-    HostProcessor& processor;
+    HostProcessor& hostProcessor;
     juce::TextButton loadButton { "Load plugin..." };
     juce::DrawableButton settingsButton { "Settings", juce::DrawableButton::ImageFitted };
     SettingsPage settingsPage;

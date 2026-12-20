@@ -13,7 +13,7 @@ SlotProcessor::SlotProcessor (std::unique_ptr<juce::AudioProcessor> hostedPlugin
       hosted (std::move (hostedPlugin))
 {
     jassert (hosted != nullptr);
-    hosted->setPlayHead (&playHead);
+    hosted->setPlayHead (&shiftedPlayHead);
     hosted->addListener (this);
     setLatencySamples (hosted->getLatencySamples());
     resizeBypassDelay (hosted->getLatencySamples());
@@ -28,7 +28,7 @@ SlotProcessor::~SlotProcessor()
 void SlotProcessor::setInputOffsetSamples (int offsetSamples)
 {
     inputOffset.store (offsetSamples);
-    playHead.setOffsetSamples (offsetSamples);
+    shiftedPlayHead.setOffsetSamples (offsetSamples);
     midiDelay.setDelaySamples (offsetSamples);
 }
 
@@ -129,7 +129,7 @@ void SlotProcessor::prepareToPlay (double sampleRate, int maximumExpectedSamples
     hosted->setRateAndBufferSizeDetails (sampleRate, maximumExpectedSamplesPerBlock);
     hosted->prepareToPlay (sampleRate, maximumExpectedSamplesPerBlock);
 
-    playHead.setSampleRate (sampleRate);
+    shiftedPlayHead.setSampleRate (sampleRate);
     midiDelay.prepare();
 
     setLatencySamples (hosted->getLatencySamples());
@@ -164,7 +164,7 @@ template <typename FloatType>
 void SlotProcessor::processHosted (juce::AudioBuffer<FloatType>& buffer, juce::MidiBuffer& midi)
 {
     // The graph sets this slot's playhead every block; hand it on, shifted, to the hosted plugin.
-    playHead.setSource (getPlayHead());
+    shiftedPlayHead.setSource (getPlayHead());
     midiDelay.process (midi, buffer.getNumSamples());
 
     if constexpr (std::is_same_v<FloatType, float>)

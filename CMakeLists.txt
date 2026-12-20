@@ -95,10 +95,17 @@ target_link_libraries(PdcScanner
 # Put the scanner in the bundle: beside the plugin binary on Windows, in Contents/Helpers on macOS.
 add_dependencies(PdcHost_VST3 PdcScanner)
 if(APPLE)
+    set(PDC_CODESIGN_IDENTITY "-" CACHE STRING "codesign identity for the macOS bundle; - signs ad hoc")
     add_custom_command(TARGET PdcHost_VST3 POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:PdcHost_VST3>/Contents/Helpers"
         COMMAND "${CMAKE_COMMAND}" -E copy_directory "$<TARGET_BUNDLE_DIR:PdcScanner>"
                 "$<TARGET_BUNDLE_DIR:PdcHost_VST3>/Contents/Helpers/$<TARGET_BUNDLE_DIR_NAME:PdcScanner>"
+        # Adding the helper breaks the bundle's signature, and macOS on Apple silicon only loads
+        # signed code: sign the helper, then the bundle around it (ad hoc; set PDC_CODESIGN_IDENTITY
+        # to a Developer ID for a release).
+        COMMAND codesign --force --timestamp=none -s "${PDC_CODESIGN_IDENTITY}"
+                "$<TARGET_BUNDLE_DIR:PdcHost_VST3>/Contents/Helpers/$<TARGET_BUNDLE_DIR_NAME:PdcScanner>"
+        COMMAND codesign --force --timestamp=none -s "${PDC_CODESIGN_IDENTITY}" "$<TARGET_BUNDLE_DIR:PdcHost_VST3>"
         VERBATIM)
 else()
     add_custom_command(TARGET PdcHost_VST3 POST_BUILD

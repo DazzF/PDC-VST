@@ -158,7 +158,7 @@ private:
 
 //==============================================================================
 HostEditor::HostEditor (HostProcessor& p)
-    : AudioProcessorEditor (p), processor (p), settingsPage (p.getCatalog())
+    : AudioProcessorEditor (p), hostProcessor (p), settingsPage (p.getCatalog())
 {
     addAndMakeVisible (loadButton);
     addAndMakeVisible (totalLabel);
@@ -186,7 +186,7 @@ HostEditor::HostEditor (HostProcessor& p)
     addChildComponent (settingsPage);
 
     // Hosted editors must close before their plugins are deleted (state restore, slot removal).
-    processor.getChain().onBeforeSlotsRemoved = [this] { windows.clear(); };
+    hostProcessor.getChain().onBeforeSlotsRemoved = [this] { windows.clear(); };
 
     setResizable (true, true);
     // Smallest size that still shows the top bar, a readable row and a few rows of the chain.
@@ -201,7 +201,7 @@ HostEditor::~HostEditor()
     if (pickerBox != nullptr)
         pickerBox->dismiss();
 
-    processor.getChain().onBeforeSlotsRemoved = nullptr;
+    hostProcessor.getChain().onBeforeSlotsRemoved = nullptr;
     windows.clear();
 }
 
@@ -248,10 +248,10 @@ void HostEditor::timerCallback()
 
 void HostEditor::refreshSlots()
 {
-    const auto infos = processor.getChain().getSlotInfo();
-    const auto sampleRate = processor.getSampleRate();
+    const auto infos = hostProcessor.getChain().getSlotInfo();
+    const auto sampleRate = hostProcessor.getSampleRate();
 
-    if (processor.getChain().getChangeCount() != shownChangeCount)
+    if (hostProcessor.getChain().getChangeCount() != shownChangeCount)
     {
         const auto added = infos.size() > rows.size() && shownChangeCount >= 0;
         rows.clear();
@@ -259,7 +259,7 @@ void HostEditor::refreshSlots()
         for (size_t i = 0; i < infos.size(); ++i)
         {
             const auto index = (int) i;
-            auto& chain = processor.getChain();
+            auto& chain = hostProcessor.getChain();
 
             SlotRow::Callbacks callbacks;
             callbacks.edit        = [this, index] { openHostedEditor (index); };
@@ -271,9 +271,9 @@ void HostEditor::refreshSlots()
             rowsContent.addAndMakeVisible (*rows.back());
         }
 
-        shownChangeCount = processor.getChain().getChangeCount();
+        shownChangeCount = hostProcessor.getChain().getChangeCount();
 
-        const auto& missing = processor.getMissingPlugins();
+        const auto& missing = hostProcessor.getMissingPlugins();
         missingLabel.setText (missing.isEmpty() ? juce::String()
                                                 : "Not installed or failed to load (kept as pass-through, settings saved): "
                                                       + missing.joinIntoString (", "),
@@ -289,7 +289,7 @@ void HostEditor::refreshSlots()
         rows[i]->update (infos[i], sampleRate);
 
     totalLabel.setText ("Total latency reported to host: "
-                            + samplesToText (processor.getChain().getTotalLatencySamples(), sampleRate),
+                            + samplesToText (hostProcessor.getChain().getTotalLatencySamples(), sampleRate),
                         juce::dontSendNotification);
 }
 
@@ -307,7 +307,7 @@ void HostEditor::showPluginPicker()
     if (pickerBox != nullptr)
         return;
 
-    auto& catalog = processor.getCatalog();
+    auto& catalog = hostProcessor.getCatalog();
     auto picker = std::make_unique<PluginPicker> (PluginCatalog::effectsOnly (catalog.getPlugins()), catalog.getStatus().scanning);
     picker->setSize (380, juce::jlimit (160, 420, getHeight() - 50));
 
@@ -329,7 +329,7 @@ void HostEditor::showPluginPicker()
             if (safeThis == nullptr)
                 return;
 
-            const auto result = safeThis->processor.loadPlugin (description);
+            const auto result = safeThis->hostProcessor.loadPlugin (description);
 
             if (result.failed())
                 juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon,
@@ -352,7 +352,7 @@ void HostEditor::showSettings (bool shouldShow)
 
 void HostEditor::openHostedEditor (int slotIndex)
 {
-    auto* slot = processor.getChain().getSlot (slotIndex);
+    auto* slot = hostProcessor.getChain().getSlot (slotIndex);
 
     if (slot == nullptr || dynamic_cast<MissingPlugin*> (&slot->getHosted()) != nullptr)
         return;

@@ -81,7 +81,7 @@ private:
     void processBypassed (juce::AudioBuffer<float>&);
 
     std::unique_ptr<juce::AudioProcessor> hosted;
-    ShiftedPlayHead playHead;
+    ShiftedPlayHead shiftedPlayHead;
     MidiDelayQueue midiDelay;
     std::atomic<int> inputOffset { 0 };
 
