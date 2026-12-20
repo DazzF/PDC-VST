@@ -81,6 +81,37 @@ public:
             expectEquals (catalog.getStatus().numInstruments, 1);
         }
 
+        beginTest ("a plugin saved at another path is found by its ID, else by name and vendor");
+        {
+            auto here = all[1];                       // Pro-MB as installed on this computer
+            here.pluginFormatName = "VST3";
+            here.uniqueId = 0x1234;
+            here.fileOrIdentifier = "/Library/Audio/Plug-Ins/VST3/FabFilter Pro-MB.vst3";
+
+            auto saved = here;                        // as saved on Windows
+            saved.fileOrIdentifier = "C:\\Program Files\\Common Files\\VST3\\FabFilter Pro-MB.vst3";
+
+            auto other = all[0];
+            other.pluginFormatName = "VST3";
+            other.uniqueId = 0x9999;
+
+            const juce::Array<juce::PluginDescription> installed { other, here };
+
+            auto found = PluginCatalog::findIn (installed, saved);
+            expect (found.has_value());
+            expectEquals (found->fileOrIdentifier, here.fileOrIdentifier);
+
+            auto savedWithoutId = saved;
+            savedWithoutId.uniqueId = 0;
+            found = PluginCatalog::findIn (installed, savedWithoutId);
+            expect (found.has_value() && found->fileOrIdentifier == here.fileOrIdentifier, "falls back to name and vendor");
+
+            auto notInstalled = saved;
+            notInstalled.uniqueId = 0x5555;
+            notInstalled.name = "Pro-L 2";
+            expect (! PluginCatalog::findIn (installed, notInstalled).has_value());
+        }
+
         beginTest ("without the scanner program a scan does not start");
         {
             const auto folder = juce::File::createTempFile ("pdc-catalog");

@@ -130,6 +130,28 @@ juce::String PluginCatalog::vendorOf (const juce::PluginDescription& d)
     return v.isEmpty() ? juce::String ("Unknown") : v;
 }
 
+std::optional<juce::PluginDescription> PluginCatalog::findIn (const juce::Array<juce::PluginDescription>& all,
+                                                              const juce::PluginDescription& saved)
+{
+    if (saved.uniqueId != 0)
+        for (const auto& d : all)
+            if (d.pluginFormatName == saved.pluginFormatName && d.uniqueId == saved.uniqueId)
+                return d;
+
+    for (const auto& d : all)
+        if (d.pluginFormatName == saved.pluginFormatName
+             && d.name == saved.name
+             && d.manufacturerName == saved.manufacturerName)
+            return d;
+
+    return std::nullopt;
+}
+
+std::optional<juce::PluginDescription> PluginCatalog::findInstalled (const juce::PluginDescription& saved) const
+{
+    return findIn (getPlugins(), saved);
+}
+
 //==============================================================================
 void PluginCatalog::setPlugins (const juce::Array<juce::PluginDescription>& newPlugins, int numFailed, juce::Time scanTime)
 {

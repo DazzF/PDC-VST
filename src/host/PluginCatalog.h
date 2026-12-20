@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <vector>
 
 namespace pdc
@@ -52,6 +53,13 @@ public:
 
     /** Every known plugin except PDC itself, sorted by vendor then name. */
     juce::Array<juce::PluginDescription> getPlugins() const;
+
+    /** The installed plugin that a saved description refers to, when the saved file is not
+        there: same plugin ID (the same on every OS), else same name, vendor and format. Lets a
+        set saved on another computer or OS, or before a plugin moved, find the plugin again. */
+    std::optional<juce::PluginDescription> findInstalled (const juce::PluginDescription& saved) const;
+    static std::optional<juce::PluginDescription> findIn (const juce::Array<juce::PluginDescription>&,
+                                                          const juce::PluginDescription& saved);
 
     /** Folder holding plugins.xml. */
     static juce::File getDefaultFolder();

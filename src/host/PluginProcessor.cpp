@@ -77,7 +77,17 @@ void HostProcessor::restoreState (const juce::XmlElement& xml)
     const auto result = ChainState::restore (chain, xml,
         [&] (const juce::PluginDescription& description, juce::String& error) -> std::unique_ptr<juce::AudioProcessor>
         {
-            return formatManager.createPluginInstance (description, sampleRate, maxBlock, error);
+            if (auto plugin = formatManager.createPluginInstance (description, sampleRate, maxBlock, error))
+                return plugin;
+
+            // Not at the saved path (a set from another computer or OS, or a moved plugin):
+            // load the same plugin from where it is installed here.
+            if (const auto installed = catalog->findInstalled (description))
+                if (installed->fileOrIdentifier != description.fileOrIdentifier)
+                    if (auto plugin = formatManager.createPluginInstance (*installed, sampleRate, maxBlock, error))
+                        return plugin;
+
+            return nullptr;
         });
 
     missingPlugins = result.missing;
