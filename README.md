@@ -4,6 +4,10 @@ A VST3 host plugin that keeps time-dependent effects in step after latent plugin
 
 See the [problem statement](docs/problem-statement.md) for the full background and design, and the [project journal](docs/journal.md) for a dated record of everything done, decided and found.
 
+## Install
+
+Download `PDC-<version>-Windows-x64.zip` from [Releases](https://github.com/DazzF/PDC-VST/releases), quit your DAW, and copy the `PDC.vst3` folder into `C:\Program Files\Common Files\VST3`. In Live it appears under Plug-Ins › OTG › PDC; click PDC's gear, then **Rescan**, to list your effects. Windows 64-bit only for now. The release binary includes JUCE and is distributed under AGPLv3 (see [Licence](#licence)).
+
 ## Layout
 
 | Folder | Contents |

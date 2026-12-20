@@ -126,3 +126,7 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **Chain list scrolls:** with many plugins (10 in the user's test) rows were squeezed as the window ran out of room. Rows now keep a fixed height inside a scrolling list; a vertical scroll bar shows only when needed, the list jumps to a newly added plugin, and dragging a row to the list's edge scrolls it. Checked in Live: pass.
 - **Minimum window size 640 × 220:** the PDC window could be resized to a sliver. Checked in Live: it stops at a usable size. Pass.
 - **Published.** Private GitLab project [akadmin/PDC-VST](https://gitlab-ce.lan/akadmin/PDC-VST) and public GitHub repo [DazzF/PDC-VST](https://github.com/DazzF/PDC-VST), MIT licence for PDC's own code (README notes JUCE's AGPLv3/commercial terms for built binaries). Before the first push the history was rewritten once so commits carry the GitHub noreply address instead of a personal email; commit ids changed. `origin` fetches from GitLab and pushes to both, so one `git push` updates both repos.
+
+## 2026-12-20
+
+- **Release v0.1.0** on GitHub: `PDC-0.1.0-Windows-x64.zip` (the `PDC.vst3` bundle with PDCScanner, install notes, and licences: AGPLv3 for the binary as it includes JUCE, MIT for PDC's source, JUCE's and the VST3 SDK's licences). Built from the source at tag v0.1.0. README gains an Install section. macOS not released.
