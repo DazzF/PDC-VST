@@ -130,3 +130,11 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 ## 2026-12-20
 
 - **Release v0.1.0** on GitHub: `PDC-0.1.0-Windows-x64.zip` (the `PDC.vst3` bundle with PDCScanner, install notes, and licences: AGPLv3 for the binary as it includes JUCE, MIT for PDC's source, JUCE's and the VST3 SDK's licences). Built from the source at tag v0.1.0. README gains an Install section. macOS not released.
+
+## 2026-12-21
+
+- **macOS build** on the user's Mac (macOS 27.3, Apple Silicon, Xcode 27.3), driven over SSH. Xcode's first-launch setup is not finished there, which breaks CMake's Xcode generator, so it builds with **CMake + Ninja** (Homebrew). Universal binary (arm64 + x86_64), no warnings, unit tests 37/175 pass.
+- **Signing fix:** copying PDCScanner.app into `Contents/Helpers` after linking broke the bundle's ad-hoc signature, which Apple Silicon refuses to load. The build now re-signs the helper and then the bundle (`PDC_CODESIGN_IDENTITY`, default `-`); `codesign --verify` passes.
+- **Helper scan on the Mac:** 527 plugins, 0 failed, 52 s, no helper processes left over. Installed to `~/Library/Audio/Plug-Ins/VST3/PDC.vst3`.
+- **Sets from another computer:** a set saved on Windows records plugin file paths that do not exist on the Mac. If a saved plugin cannot be created from its path, PDC now finds it in the scanned list by format and VST3 ID (else name and vendor). Pro-MB and ShaperBox 3 have the same IDs on both platforms.
+- **Mac Live step 1 pass:** PDC appears in Live 12 under Plug-Ins › OTG and its window opens.
