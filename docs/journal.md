@@ -138,3 +138,4 @@ A dated record of what was done, decided and found, newest last. Detail lives in
 - **Helper scan on the Mac:** 527 plugins, 0 failed, 52 s, no helper processes left over. Installed to `~/Library/Audio/Plug-Ins/VST3/PDC.vst3`.
 - **Sets from another computer:** a set saved on Windows records plugin file paths that do not exist on the Mac. If a saved plugin cannot be created from its path, PDC now finds it in the scanned list by format and VST3 ID (else name and vendor). Pro-MB and ShaperBox 3 have the same IDs on both platforms.
 - **Mac Live step 1 pass:** PDC appears in Live 12 under Plug-Ins › OTG and its window opens.
+- **Mac Live step 2 pass:** Settings showed "Not scanned yet"; Rescan in Live found the expected counts (about 527 plugins as effects plus instruments not shown, none or almost none unreadable), and Live stayed responsive.
